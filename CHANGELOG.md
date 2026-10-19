@@ -21,6 +21,7 @@
 * Tightened `requests` upper bound to `<2.33.0` matching the ceiling imposed by `autosubmit` v4.1.17 dependency (`requests<=2.32.5`) - By @ntorqulu
 * Removed deprecation warnings from the test suite by replacing deprecated calls (`Column.copy()`, Pydantic `Field(example=...)`, `testcontainers.postgres`...) - Issue #387 by @ntorqulu
 * Added a `mypy` CI job that type-checks the Python files changed in each PR - Issue #427 by @ntorqulu
+* The details background task writes all the experiment details in a single transaction per run, instead of opening a database engine and a transaction per experiment - Issue #364 by @DavidAmsellem & @ntorqulu
 
 ### Release v4.2.0 - Release date: 2026-09-28
 
