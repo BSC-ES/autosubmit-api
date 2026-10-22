@@ -15,13 +15,13 @@
 * Migrated `setup.py`, `pytest.ini`, `ruff.toml` and `.coveragerc` to `pyproject.toml` to allow Dependabot to discover outdated dependencies - Issue #350 by @ntorqulu
 * `/v3/login` answers 401 instead of 500 when the CAS ticket verification response is not valid XML - Issue #383 by @DavidAmsellem
 * `/v4/auth/cas/v2/login` returns 401 instead of 500 when the CAS server's ticket validation response is not a valid CAS document - Issue #383 by @DavidAmsellem
+* * The details background task only writes the experiment details that are missing or have changed, all in a single transaction per run, instead of opening a database engine and a transaction per experiment - Issue #364 by @DavidAmsellem & @ntorqulu
 
 ### Maintenance
 
 * Tightened `requests` upper bound to `<2.33.0` matching the ceiling imposed by `autosubmit` v4.1.17 dependency (`requests<=2.32.5`) - By @ntorqulu
 * Removed deprecation warnings from the test suite by replacing deprecated calls (`Column.copy()`, Pydantic `Field(example=...)`, `testcontainers.postgres`...) - Issue #387 by @ntorqulu
 * Added a `mypy` CI job that type-checks the Python files changed in each PR - Issue #427 by @ntorqulu
-* The details background task writes all the experiment details in a single transaction per run, instead of opening a database engine and a transaction per experiment - Issue #364 by @DavidAmsellem & @ntorqulu
 
 ### Release v4.2.0 - Release date: 2026-09-28
 
