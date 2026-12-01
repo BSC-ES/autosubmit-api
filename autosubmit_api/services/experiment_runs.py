@@ -1,11 +1,13 @@
 """Runs of an experiment, ready to be serialized by the API."""
 
+from collections import defaultdict
 from collections.abc import Callable
 from pathlib import Path
 
 from autosubmit_api.common.utils import timestamp_to_datetime_format
 from autosubmit_api.config.basicConfig import APIBasicConfig
 from autosubmit_api.exceptions import DomainError, InternalError
+from autosubmit_api.history.data_classes.experiment_run import ExperimentRun
 from autosubmit_api.history.data_classes.job_data import JobData
 from autosubmit_api.history.database_managers import database_models as Models
 from autosubmit_api.logger import logger
@@ -98,12 +100,47 @@ def _compute_run_metrics(
 ) -> dict[int, tuple[float | None, float | None]]:
     """Compute SYPD and ASYPD for each run from its completed jobs.
 
+    - ``SYPD``: uses the run time of completed SIM jobs.
+    - ``ASYPD``: uses the run time of completed SIM jobs plus the average
+      queue and run time of the completed POST jobs.
+
+    Outlier SIM jobs are discarded and teh queue time of a job that shares
+    a wrapper considers the whole wrapper.
+
     :param runs: List of runs.
     :param completed_jobs: List of completed jobs.
     :return: A dictionary with the ``(SYPD, ASYPD)`` of each run, keyed by its run ID.
     """
-    # TODO
+    sim_jobs: dict[int, list[JobData]] = defaultdict(list)
+    post_jobs: dict[int, list[JobData]] = defaultdict(list)
+    last_job_by_name: dict[tuple[int, str], JobData] = {}
+
+    for job in completed_jobs:
+        job_data = _to_job_data(job)
+        if job.section == "SIM" or job.member == "SIM":
+            sim_jobs[job.run_id].append(job_data)
+        elif job.section == "POST" or job.member == "POST":
+            post_jobs[job.run_id].append(job_data)
+        last_job_by_name[(job.run_id, job.job_name)] = job_data
+    
+    # The jobs of a wrapper share its queue time, the whole package is needed
+    package_jobs: dict[tuple[int, str], list[JobData]] = defaultdict(list)
+    for (run_id, _), job_data in last_job_by_name.items():
+        if job_data.wrapper_code:
+            package_jobs[(run_id, job_data.wrapper_code)].append(job_data)
+    
     metrics: dict[int, tuple[float | None, float | None]] = {}
+    for run in runs:
+        run_dc = ExperimentRun(
+            run_id=run.run_id,
+            chunk_unit=run.chunk_unit or "NA",
+            chunk_size=run.chunk_size or 0,
+        )
+        run_sim_jobs = sim_jobs.get(run.run_id, [])
+        metrics[run.run_id] = (
+            run_dc.getSYPD(run_sim_jobs),
+            run_dc.getASYPD(run_sim_jobs, post_jobs.get(run.run_id, []), package_jobs),
+        )
     return metrics
 
 
