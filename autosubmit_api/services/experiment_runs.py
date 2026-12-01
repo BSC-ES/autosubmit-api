@@ -124,7 +124,7 @@ def _compute_run_metrics(
         last_job_by_name[(job.run_id, job.job_name)] = job_data
     
     # The jobs of a wrapper share its queue time, the whole package is needed
-    package_jobs: dict[tuple[int, str], list[JobData]] = defaultdict(list)
+    package_jobs: dict[tuple[int, int], list[JobData]] = defaultdict(list)
     for (run_id, _), job_data in last_job_by_name.items():
         if job_data.wrapper_code:
             package_jobs[(run_id, job_data.wrapper_code)].append(job_data)
