@@ -1362,6 +1362,8 @@ class TestExperimentRuns:
         "failed",
         "suspended",
         "total",
+        "sypd",
+        "asypd",
     }
 
     @pytest.mark.parametrize("expid, num_runs", [("a6zj", 1), ("a3tb", 51)])
@@ -1387,6 +1389,8 @@ class TestExperimentRuns:
                 "SUSPENDED",
                 "UNKNOWN",
             }
+            assert isinstance(run["sypd"], float) or run["sypd"] is None
+            assert isinstance(run["asypd"], float) or run["asypd"] is None
 
         # The newest run is reported first
         run_ids = [run["run_id"] for run in resp_obj["runs"]]
@@ -1416,6 +1420,8 @@ class TestExperimentRuns:
         assert a007_last_run["chunk_size"] == 4
         assert a007_last_run["completed"] == 8
         assert a007_last_run["total"] == 8
+        assert a007_last_run["sypd"] == pytest.approx(5760.0)
+        assert a007_last_run["asypd"] == pytest.approx(3840.0)
 
         # Run that still has jobs in flight
         a3tb_last_run = get_runs("a3tb")[0]
@@ -1424,6 +1430,8 @@ class TestExperimentRuns:
         assert a3tb_last_run["queuing"] == 1
         assert a3tb_last_run["completed"] == 28
         assert a3tb_last_run["total"] == 55
+        assert a3tb_last_run["sypd"] == pytest.approx(15.79, rel=1e-2)
+        assert a3tb_last_run["asypd"] is None
 
         # Run that never finished: the historical database stores a 0 timestamp
         a6zj_only_run = get_runs("a6zj")[0]
@@ -1431,6 +1439,8 @@ class TestExperimentRuns:
         assert isinstance(a6zj_only_run["start"], str)
         assert a6zj_only_run["finish"] is None
         assert a6zj_only_run["status"] == "RUNNING"
+        assert a6zj_only_run["sypd"] is None
+        assert a6zj_only_run["asypd"] is None
 
     @pytest.mark.parametrize(
         ("finish", "queuing", "failed", "expected"),
