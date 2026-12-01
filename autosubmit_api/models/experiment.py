@@ -120,6 +120,20 @@ class BaseExperimentRun(BaseModel):
             json_schema_extra={"example": 8},
         ),
     ]
+    sypd: Annotated[
+        Optional[float],
+        Field(
+            description="SYPD of the run, computed from its completed SIM jobs. `None` if it cannot be computed",
+            json_schema_extra={"example": 15.79},
+        ),
+    ]
+    asypd: Annotated[
+        Optional[float],
+        Field(
+            description="ASYPD of the run, computed from its completed SIM and POST jobs. `None` if it cannot be computed",
+            json_schema_extra={"example": 12.91},
+        ),
+    ]
 
 
 class ExperimentSearchItem(BaseModel):

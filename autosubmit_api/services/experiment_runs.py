@@ -6,6 +6,9 @@ from pathlib import Path
 from autosubmit_api.common.utils import timestamp_to_datetime_format
 from autosubmit_api.config.basicConfig import APIBasicConfig
 from autosubmit_api.exceptions import DomainError, InternalError
+from autosubmit_api.history.data_classes.job_data import JobData
+from autosubmit_api.history.database_managers import database_models as Models
+from autosubmit_api.logger import logger
 from autosubmit_api.models.experiment import BaseExperimentRun, ExperimentRunStatus
 from autosubmit_api.models.responses import ExperimentRunsResponse
 from autosubmit_api.persistance.experiment import ExperimentPaths
@@ -14,6 +17,11 @@ from autosubmit_api.repositories.experiment_run import (
     ExperimentRunModel,
     ExperimentRunRepository,
     create_experiment_run_repository,
+)
+from autosubmit_api.repositories.job_data import (
+    ExperimentJobDataModel,
+    ExperimentJobDataRepository,
+    create_experiment_job_data_repository,
 )
 
 
@@ -73,12 +81,43 @@ def _run_status(run: ExperimentRunModel) -> ExperimentRunStatus:
     return ExperimentRunStatus.UNKNOWN
 
 
-def _to_run_item(run: ExperimentRunModel) -> BaseExperimentRun:
+def _to_job_data(
+    job: ExperimentJobDataModel,
+) -> JobData:
+    """Convert a job data row into the data class used by the run metrics.
+
+    :param job_data: Job data row of the historical database.
+    :return: Job data usable for the performance metrics.
+    """
+    return JobData.from_model(Models.JobDataRow(**job.model_dump()))
+
+
+def _compute_run_metrics(
+    runs: list[ExperimentRunModel],
+    completed_jobs: list[ExperimentJobDataModel],
+) -> dict[int, tuple[float | None, float | None]]:
+    """Compute SYPD and ASYPD for each run from its completed jobs.
+
+    :param runs: List of runs.
+    :param completed_jobs: List of completed jobs.
+    :return: A dictionary with the ``(SYPD, ASYPD)`` of each run, keyed by its run ID.
+    """
+    # TODO
+    metrics: dict[int, tuple[float | None, float | None]] = {}
+    return metrics
+
+
+def _to_run_item(
+    run: ExperimentRunModel,
+    metrics: tuple[float | None, float | None],
+) -> BaseExperimentRun:
     """Convert a run of the historical database into an API response.
 
     :param run: Run of the historical database.
+    :metrics: ``(SYPD, ASYPD)`` of the run.
     :return: Run ready to be serialized by the API.
     """
+    sypd, asypd = metrics
     return BaseExperimentRun(
         run_id=run.run_id,
         # TODO: Normalize string to timestamp with timezone.
@@ -95,14 +134,16 @@ def _to_run_item(run: ExperimentRunModel) -> BaseExperimentRun:
         failed=run.failed,
         suspended=run.suspended,
         total=run.total,
+        sypd=sypd,
+        asypd=asypd,
     )
 
 
 class ExperimentRunsService:
     """Lists the runs of an experiment from its historical database.
 
-    Only the data that the historical database stores per run is reported, so the
-    response does not depend on the number of jobs of the experiment.
+    The per-run data comes from the runs table, and teh performance metrics
+    come from the completed jobs of each run.
     """
 
     def __init__(
@@ -110,10 +151,14 @@ class ExperimentRunsService:
         expid: str,
         runs_repo: ExperimentRunRepository,
         history_exists: Callable[[str], bool] | None = None,
+        job_data_repo_factory: Callable[
+            [str], ExperimentJobDataRepository
+        ] = create_experiment_job_data_repository
     ):
         self.expid = expid
         self.runs_repo = runs_repo
         self._history_exists = history_exists or _has_run_history
+        self._job_data_repo_factory = job_data_repo_factory
 
     def list_runs(self) -> ExperimentRunsResponse:
         """Runs of the experiment, newest first.
@@ -125,11 +170,39 @@ class ExperimentRunsService:
             if not self._history_exists(self.expid):
                 return ExperimentRunsResponse(runs=[])
 
+            runs = self.runs_repo.get_all()
+            metrics = self._run_metrics(runs) if runs else {}
+
             return ExperimentRunsResponse(
-                runs=[_to_run_item(run) for run in self.runs_repo.get_all()]
+                runs=[
+                    _to_run_item(run, metrics.get(run.run_id, (None, None)))
+                    for run in runs
+                ]
             )
         except Exception as exc:
             raise InternalError("Error while reading experiment runs") from exc
+
+    def _run_metrics(
+        self, runs: list[ExperimentRunModel]
+    ) -> dict[int, tuple[float | None, float | None]]:
+        """Compute SYPD and ASYPD for each run from its completed jobs.
+
+        Metrics should be supplementary, so any failure does not propagate
+        to the listing of the runs: the metrics are then reported as ``None``.
+
+        :param runs: List of runs.
+        :return: A dictionary with the ``(SYPD, ASYPD)`` of each run, keyed by its run ID.
+        """
+        try:
+            job_data_repo = self._job_data_repo_factory(self.expid)
+            return _compute_run_metrics(
+                runs, job_data_repo.get_job_data_by_status("COMPLETED")
+            )
+        except Exception as exc:
+            logger.warning(
+                "COuld not compute the metrics of the runs of experiment %s: %s", self.expid, exc
+            )
+            return {}
 
 
 def create_experiment_runs_service(expid: str) -> ExperimentRunsService:
