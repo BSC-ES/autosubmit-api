@@ -36,21 +36,21 @@ class BaseExperimentRun(BaseModel):
         Optional[str],
         Field(
             description="Creation time of the run",
-            json_schema_extra={"example": "2024-04-11-16:53:56"},
+            json_schema_extra={"example": "2026-12-03T15:21:40+0100"},
         ),
     ]
     start: Annotated[
         Optional[str],
         Field(
             description="Start time of the run. `None` if the run never started",
-            json_schema_extra={"example": "2024-04-11T18:53:56+02:00"},
+            json_schema_extra={"example": "2026-12-03T15:21:40+0100"},
         ),
     ]
     finish: Annotated[
         Optional[str],
         Field(
             description="Finish time of the run. `None` if the run has not finished",
-            json_schema_extra={"example": "2024-04-11T19:30:00+02:00"},
+            json_schema_extra={"example": "2026-12-03T15:44:38+0100"},
         ),
     ]
     status: Annotated[

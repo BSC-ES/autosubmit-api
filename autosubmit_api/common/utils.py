@@ -1,10 +1,11 @@
 import datetime
 import math
+import re
 import statistics
 import subprocess
 import time
 from collections import namedtuple
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from bscearth.utils.date import date2str
 from dateutil.relativedelta import relativedelta
@@ -14,7 +15,39 @@ from autosubmit_api.logger import logger
 if TYPE_CHECKING:
     from autosubmit_api.components.jobs.job_factory import Job
 
+UTC = datetime.timezone.utc
+"""Timezone of every timestamp reported by the API."""
+
+TIMESPEC = "seconds"
+"""Precision of the timestamps reported by the API."""
+
 LOCAL_TZ = datetime.datetime.now(datetime.timezone.utc).astimezone().tzinfo
+"""Timezone of the local machine. Kept for backward compatibility for timestamp without timezone information."""
+
+_ISO_OFFSET_RE = re.compile(r"(?<=\d{2}:\d{2}:\d{2})([+-]\d{2}):(\d{2}):\d{2}$")
+
+_DATETIME_FORMATS = (
+    # ISO 8601 with an explicit offset, the standard format
+    "%Y-%m-%dT%H:%M:%S%z",
+    "%Y-%m-%dT%H:%M:%S.%f%z",
+    "%Y-%m-%d %H:%M:%S%z",
+    "%Y-%m-%d %H:%M:%S.%f%z",
+    "%Y-%m-%d-%H:%M:%S%z",
+    "%Y-%m-%d-%H:%M:%S.%f%z",
+    # ISO 8601 without offset: written with the local clock
+    "%Y-%m-%dT%H:%M:%S",
+    "%Y-%m-%dT%H:%M:%S.%f",
+    # Legacy of the history modules of the API, dash separated
+    "%Y-%m-%d-%H:%M:%S",
+    "%Y-%m-%d-%H:%M:%S.%f",
+    # Legacy of Autosubmit, space separated
+    "%Y-%m-%d %H:%M:%S",
+    "%Y-%m-%d %H:%M:%S.%f",
+    # Date only
+    "%Y-%m-%d",
+    "%Y%m%d",
+)
+"""Formats of the timestamps in the data written by Autosubmit and the API."""
 
 class Section:
   CONFIG = "CONFIG"
@@ -45,22 +78,92 @@ SECONDS_IN_A_DAY = 86400
 PklJob = namedtuple('PklJob', ['name', 'id', 'status', 'priority', 'section', 'date', 'member', 'chunk', 'out_path_local', 'err_path_local', 'out_path_remote', 'err_path_remote'])
 PklJob14 = namedtuple('PklJob14', ['name', 'id', 'status', 'priority', 'section', 'date', 'member', 'chunk', 'out_path_local', 'err_path_local', 'out_path_remote', 'err_path_remote', 'wrapper_type'])
 
+
 def tostamp(string_date: str) -> int:
-  """Converts a string datetime to a timestamp."""
-  timestamp_value = 0
-  if string_date and len(string_date) > 0:    
+    """Converts a string datetime to a timestamp."""
+    timestamp_value = 0
+    if string_date and len(string_date) > 0:    
+        try:
+            timestamp_value = int(time.mktime(datetime.datetime.strptime(string_date,"%Y-%m-%d %H:%M:%S").timetuple()))
+        except Exception:
+            try: 
+                timestamp_value = int(time.mktime(datetime.datetime.strptime(string_date,"%Y-%m-%d-%H:%M:%S").timetuple()))
+            except Exception:        
+                pass
+    return timestamp_value
+
+
+def _parse_string(value: str) -> datetime.datetime | None:
+    """Parses a timestamp string in any of the supported formats."""
+    text = value.strip()
+    if not text:
+        return None
+
+    text = _ISO_OFFSET_RE.sub(r"\1\2", text)
+
+    for date_format in _DATETIME_FORMATS:
+        try:
+            return datetime.datetime.strptime(text, date_format)
+        except ValueError:
+            continue
+
+    return None
+
+
+def _to_datetime(value: Any) -> datetime.datetime | None:
+    """Converts a value to a datetime object.
+
+    :param value: The value to convert. It can be a ``datetime``, a ``date``,
+      an epoch (``int`` or ``float``) or a string.
+    :return: The corresponding datetime object, or ``None`` if the value is invalid.
+    """
+    if isinstance(value, datetime.datetime):
+        return value
+    if isinstance(value, datetime.date):
+        return datetime.datetime.combine(value, datetime.time())
+    if isinstance(value, (int, float)):
+        try:
+            return datetime.datetime.fromtimestamp(value, tz=UTC)
+        except (OverflowError, OSError, ValueError):
+            return None
+    if isinstance(value, str):
+        return _parse_string(value)
+    return None
+
+
+def parse_datetime(
+    value: Any, *, naive_tz: datetime.tzinfo = LOCAL_TZ
+) -> datetime.datetime | None:
+    """Reads a timestamp of the data written by Autosubmit.
+
+    :param value: Timestamp to read, as stored by Autosubmit or the API.
+      It can be a ``datetime``, a ``date``, an epoch (``int`` or ``float``)
+      or a string.
+    :param naive_tz: Timezone of the values without offset.
+    :return: The timestamp in UTC, or ``None`` if it has no valid value.
+    """
+    parsed = _to_datetime(value)
+
+    if parsed is None:
+        return None
+
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=naive_tz)
+
     try:
-      timestamp_value = int(time.mktime(datetime.datetime.strptime(string_date,"%Y-%m-%d %H:%M:%S").timetuple()))
-    except Exception:
-      try: 
-        timestamp_value = int(time.mktime(datetime.datetime.strptime(string_date,"%Y-%m-%d-%H:%M:%S").timetuple()))
-      except Exception:        
-        pass
-  return timestamp_value
+        return parsed.astimezone(UTC)
+    except (OverflowError, ValueError):
+        return None
+
+
+def to_utc_iso(value: Any, *, naive_tz: datetime.tzinfo = LOCAL_TZ) -> str | None:
+    """Converts a timestamp to a UTC ISO-8601 datetime string."""
+    parsed = parse_datetime(value, naive_tz=naive_tz)
+    return parsed.isoformat(timespec=TIMESPEC) if parsed is not None else None
 
 
 def parse_number_processors(processors_str: str) -> int:
-  """Defaults to 1 in case of error"""
+  """Defaults to 1 in case of error."""
   if ':' in processors_str:  
     components = processors_str.split(":")
     processors = int(sum(
@@ -87,7 +190,7 @@ def get_processors_number(conf_job_processors: str) -> int:
 
 
 def separate_job_outliers(jobs: list["Job"]) -> tuple[list["Job"], list["Job"]]:
-  """Detect job outliers and separate them from the job list. 
+  """Detect job outliers and separate them from the job list.
   
   Zero (and negative) run times are considered outliers.
   Method: https://www.ibm.com/docs/en/cognos-analytics/11.1.0?topic=terms-modified-z-score
@@ -135,7 +238,7 @@ def separate_job_outliers(jobs: list["Job"]) -> tuple[list["Job"], list["Job"]]:
 
 
 def get_jobs_with_no_outliers(jobs: list["Job"]) -> list["Job"]:
-  """Returns a list of jobs without outliers"""  
+  """Returns a list of jobs without outliers."""  
   return separate_job_outliers(jobs)[0]
 
 
@@ -173,7 +276,7 @@ def _date_to_str_space(date_str):
 
 
 def get_average_total_time(jobs: list[object]) -> float:
-  """ Job has attribute total_time (See JobFactory)"""
+  """Job has attribute total_time (See JobFactory)."""
   if len(jobs):
     average = sum(job.total_time for job in jobs)/ len(jobs)
     return round(average, 4)
@@ -215,28 +318,34 @@ def get_current_timestamp() -> int:
 
 
 def get_experiments_from_folder(root_folder: str) -> list[str]:     
-  currentDirectories = subprocess.Popen(['ls', '-t', root_folder], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-  stdOut, _ = currentDirectories.communicate()
-  folders = stdOut.split()      
-  return [expid for expid in folders if len(expid) == 4]
+    currentDirectories = subprocess.Popen(['ls', '-t', root_folder], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    stdOut, _ = currentDirectories.communicate()
+    folders = stdOut.split()      
+    return [expid for expid in folders if len(expid) == 4]
 
 
 def timestamp_to_datetime_format(timestamp: int | None) -> str | None:
-  """Formats a timestamp to a iso format datetime string with timezone information.
+    """Formats a timestamp to as a UTC ISO-8601 datetime string.
 
-  :param timestamp: The timestamp to format.
-  :return: The formatted datetime string, or None if the timestamp is invalid.
-  """
-  try:
-    if timestamp and timestamp > 0:
-      return datetime.datetime.fromtimestamp(timestamp, tz=LOCAL_TZ).isoformat()
-  except (OverflowError, OSError, TypeError, ValueError) as exc:
-    logger.warning(f"Timestamp {timestamp} cannot be converted to datetime string: {exc}")
-  return None
+    The API always reporte them in UTC. The GUI is responsible for converting them
+    to the local timezone if needed.
+
+    :param timestamp: The timestamp to format.
+    :return: The datetime is UTC ISO-8601 format with seconds precision, e.g.
+      "2026-11-17T09:00:00+00:00". Returns None if the timestamp is None or invalid.
+    """
+    try:
+        if timestamp and timestamp > 0:
+            return to_utc_iso(timestamp)
+    except (OverflowError, OSError, TypeError, ValueError) as exc:
+        logger.warning(
+            f"Timestamp {timestamp} cannot be converted to datetime string: {exc}"
+        )
+    return None
 
 
 def datechunk_to_year(chunk_unit: int, chunk_size: int) -> float:
-    """Gets chunk unit and size and returns the value in years
+    """Gets chunk unit and size and returns the value in years.
 
     :param chunk_unit: The unit of the chunk (year, month, day, hour).
     :param chunk_size: The size of the chunk in the given unit.
@@ -257,7 +366,8 @@ def datechunk_to_year(chunk_unit: int, chunk_size: int) -> float:
 
 
 class Status:
-    """Class to handle the status of a job"""
+    """Class to handle the status of a job."""
+
     WAITING = 0
     READY = 1
     SUBMITTED = 2

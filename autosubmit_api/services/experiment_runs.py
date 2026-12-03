@@ -4,7 +4,7 @@ from collections import defaultdict
 from collections.abc import Callable
 from pathlib import Path
 
-from autosubmit_api.common.utils import timestamp_to_datetime_format
+from autosubmit_api.common.utils import parse_datetime, to_utc_iso
 from autosubmit_api.config.basicConfig import APIBasicConfig
 from autosubmit_api.exceptions import DomainError, InternalError
 from autosubmit_api.history.data_classes.experiment_run import ExperimentRun
@@ -157,10 +157,9 @@ def _to_run_item(
     sypd, asypd = metrics
     return BaseExperimentRun(
         run_id=run.run_id,
-        # TODO: Normalize string to timestamp with timezone.
-        created=run.created,
-        start=timestamp_to_datetime_format(run.start),
-        finish=timestamp_to_datetime_format(run.finish),
+        created=to_utc_iso(run.created),
+        start=to_utc_iso(run.start),
+        finish=to_utc_iso(run.finish),
         status=_run_status(run),
         chunk_unit=run.chunk_unit,
         chunk_size=run.chunk_size,
