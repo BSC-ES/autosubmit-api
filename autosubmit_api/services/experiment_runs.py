@@ -104,7 +104,7 @@ def _compute_run_metrics(
     - ``ASYPD``: uses the run time of completed SIM jobs plus the average
       queue and run time of the completed POST jobs.
 
-    Outlier SIM jobs are discarded and teh queue time of a job that shares
+    Outlier SIM jobs are discarded and the queue time of a job that shares
     a wrapper considers the whole wrapper.
 
     :param runs: List of runs.
@@ -179,7 +179,7 @@ def _to_run_item(
 class ExperimentRunsService:
     """Lists the runs of an experiment from its historical database.
 
-    The per-run data comes from the runs table, and teh performance metrics
+    The per-run data comes from the runs table, and the performance metrics
     come from the completed jobs of each run.
     """
 
