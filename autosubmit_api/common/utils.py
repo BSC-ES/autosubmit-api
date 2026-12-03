@@ -325,18 +325,14 @@ def get_experiments_from_folder(root_folder: str) -> list[str]:
 
 
 def timestamp_to_datetime_format(timestamp: int | None) -> str | None:
-    """Formats a timestamp to as a UTC ISO-8601 datetime string.
-
-    The API always reporte them in UTC. The GUI is responsible for converting them
-    to the local timezone if needed.
+    """Formats a timestamp to a iso format datetime string with timezone information.
 
     :param timestamp: The timestamp to format.
-    :return: The datetime is UTC ISO-8601 format with seconds precision, e.g.
-      "2026-11-17T09:00:00+00:00". Returns None if the timestamp is None or invalid.
+    :return: The formatted datetime string, or None if the timestamp is invalid.
     """
     try:
         if timestamp and timestamp > 0:
-            return to_utc_iso(timestamp)
+            return datetime.datetime.fromtimestamp(timestamp, tz=LOCAL_TZ).isoformat()
     except (OverflowError, OSError, TypeError, ValueError) as exc:
         logger.warning(
             f"Timestamp {timestamp} cannot be converted to datetime string: {exc}"

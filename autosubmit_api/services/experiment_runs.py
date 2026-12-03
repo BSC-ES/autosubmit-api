@@ -4,7 +4,7 @@ from collections import defaultdict
 from collections.abc import Callable
 from pathlib import Path
 
-from autosubmit_api.common.utils import parse_datetime, to_utc_iso
+from autosubmit_api.common.utils import to_utc_iso
 from autosubmit_api.config.basicConfig import APIBasicConfig
 from autosubmit_api.exceptions import DomainError, InternalError
 from autosubmit_api.history.data_classes.experiment_run import ExperimentRun
