@@ -121,7 +121,7 @@ def _to_datetime(value: Any) -> datetime.datetime | None:
         return value
     if isinstance(value, datetime.date):
         return datetime.datetime.combine(value, datetime.time())
-    if isinstance(value, (int, float)):
+    if isinstance(value, (int, float)) and value > 0:
         try:
             return datetime.datetime.fromtimestamp(value, tz=UTC)
         except (OverflowError, OSError, ValueError):

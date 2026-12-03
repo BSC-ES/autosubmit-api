@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from autosubmit_api import config
+from autosubmit_api.common.utils import to_utc_iso
 from autosubmit_api.exceptions import InternalError
 from autosubmit_api.models.jobs import JobCategoryProperty
 from autosubmit_api.models.requests import (
@@ -1406,7 +1407,7 @@ class TestExperimentRuns:
         a007_last_run = get_runs("a007")[0]
         assert a007_last_run["run_id"] == 52
         # created is stored as a plain string, so it is reported as is
-        assert a007_last_run["created"] == "2024-05-21T10:09:35+00:00"
+        assert a007_last_run["created"] == to_utc_iso(datetime(2024, 5, 21, 10, 9, 35))
         # The times are formatted like every other time of the API, in the local
         # time zone, so they are compared as instants instead of literal offsets
         assert datetime.fromisoformat(a007_last_run["start"]) == datetime(
