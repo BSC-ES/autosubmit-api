@@ -2,7 +2,6 @@ import datetime
 import math
 import re
 import statistics
-import subprocess
 import time
 from collections import namedtuple
 from typing import TYPE_CHECKING, Any
@@ -299,13 +298,6 @@ def is_version_historical_ready(str_version):
   return False
 
 
-def is_wrapper_type_in_pkl_version(str_version):
-  main, secondary = parse_version_number(str_version)
-  if (main >= 3 and secondary >= 14) or (main >= 4): # 3.14 onwards.
-    return True
-  return False
-
-
 def is_db_version_4_2_0_or_higher(str_version):
   main, secondary = parse_version_number(str_version)
   if (main > 4) or (main == 4 and secondary >= 2): # 4.2.0 onwards.
@@ -315,13 +307,6 @@ def is_db_version_4_2_0_or_higher(str_version):
 
 def get_current_timestamp() -> int:
   return int(time.time())
-
-
-def get_experiments_from_folder(root_folder: str) -> list[str]:     
-    currentDirectories = subprocess.Popen(['ls', '-t', root_folder], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-    stdOut, _ = currentDirectories.communicate()
-    folders = stdOut.split()      
-    return [expid for expid in folders if len(expid) == 4]
 
 
 def timestamp_to_datetime_format(timestamp: int | None) -> str | None:
@@ -385,30 +370,3 @@ class Status:
 
     def retval(self, value):
         return getattr(self, value)
-
-
-class bcolors:
-    HEADER = '\033[95m'
-    OKBLUE = '\033[94m'
-    OKGREEN = '\033[92m'
-    WARNING = '\033[93m'
-    FAIL = '\033[91m'
-    ENDC = '\033[0m'
-    BOLD = '\033[1m'
-    UNDERLINE = '\033[4m'
-    # Status Colors
-    UNKNOWN = '\033[37;1m'
-    WAITING = '\033[37m'
-
-    READY = '\033[36;1m'
-    SUBMITTED = '\033[36m'
-    QUEUING = '\033[35;1m'
-    RUNNING = '\033[32m'
-    COMPLETED = '\033[33m'
-    SKIPPED = '\033[33m'
-    PREPARED = '\033[34;2m'
-    HELD = '\033[34;1m'
-    FAILED = '\033[31m'
-    SUSPENDED = '\033[31;1m'
-    CODE_TO_COLOR = {-3: SUSPENDED, -2: UNKNOWN, -1: FAILED, 0: WAITING, 1: READY,
-                     2: SUBMITTED, 3: QUEUING, 4: RUNNING, 5: COMPLETED, 6: HELD, 7: PREPARED, 8: SKIPPED}
