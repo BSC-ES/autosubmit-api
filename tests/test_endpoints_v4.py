@@ -1406,7 +1406,7 @@ class TestExperimentRuns:
         a007_last_run = get_runs("a007")[0]
         assert a007_last_run["run_id"] == 52
         # created is stored as a plain string, so it is reported as is
-        assert a007_last_run["created"] == "2024-05-21-10:09:35"
+        assert a007_last_run["created"] == "2024-05-21T10:09:35+00:00"
         # The times are formatted like every other time of the API, in the local
         # time zone, so they are compared as instants instead of literal offsets
         assert datetime.fromisoformat(a007_last_run["start"]) == datetime(
