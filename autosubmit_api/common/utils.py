@@ -116,22 +116,29 @@ def _to_datetime(value: Any) -> datetime.datetime | None:
       an epoch (``int`` or ``float``) or a string.
     :return: The corresponding datetime object, or ``None`` if the value is invalid.
     """
+    if value is None or isinstance(value, bool):
+        return None
+
     if isinstance(value, datetime.datetime):
         return value
+
     if isinstance(value, datetime.date):
         return datetime.datetime.combine(value, datetime.time())
+
     if isinstance(value, (int, float)) and value > 0:
         try:
             return datetime.datetime.fromtimestamp(value, tz=UTC)
         except (OverflowError, OSError, ValueError):
             return None
+
     if isinstance(value, str):
         return _parse_string(value)
+
     return None
 
 
 def parse_datetime(
-    value: Any, *, naive_tz: datetime.tzinfo = LOCAL_TZ
+    value: Any, *, naive_tz: datetime.tzinfo | None = None
 ) -> datetime.datetime | None:
     """Reads a timestamp of the data written by Autosubmit.
 
@@ -146,16 +153,17 @@ def parse_datetime(
     if parsed is None:
         return None
 
-    if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=naive_tz)
-
     try:
+        if parsed.tzinfo is None:
+            parsed = (
+                parsed.replace(tzinfo=naive_tz) if naive_tz else parsed.astimezone()
+            )
         return parsed.astimezone(UTC)
-    except (OverflowError, ValueError):
+    except (OverflowError, OSError, ValueError):
         return None
 
 
-def to_utc_iso(value: Any, *, naive_tz: datetime.tzinfo = LOCAL_TZ) -> str | None:
+def to_utc_iso(value: Any, *, naive_tz: datetime.tzinfo | None = None) -> str | None:
     """Converts a timestamp to a UTC ISO-8601 datetime string."""
     parsed = parse_datetime(value, naive_tz=naive_tz)
     return parsed.isoformat(timespec=TIMESPEC) if parsed is not None else None
