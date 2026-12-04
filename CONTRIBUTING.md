@@ -8,6 +8,16 @@
 
 Thanks for contributing to Autosubmit API project. This document describes the conventions we enforce in pull requests. It focuses on doctrings, as currently we have style mismatches that we are progressively fixing.
 
+## Building the documentation
+
+The documentation lives in `docs/` and is built with Sphinx. Warnings are treated as errors, so a warning breaks the build.
+
+```bash
+pip install -e .[docs]
+make -C docs html
+make -C docs watch # live on http://localhost:8099
+```
+
 ## Doctring conventions
 
 We build the documentation with Sphinx, so doctrings follow **PEP 257** standards with **Sphinx (reST) field lists**. This is the established style used in the codebase; new code should be consistent with it.

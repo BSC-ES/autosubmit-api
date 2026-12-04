@@ -1,14 +1,24 @@
 # Configuration file for the Sphinx documentation builder.
 
+import re
+from pathlib import Path
+
 # -- Project information
 
 project = "Autosubmit API"
-copyright = "2024, Barcelona Supercomputing Center, BSC"
+copyright = "2026, Barcelona Supercomputing Center, BSC"
 author = "Barcelona Supercomputing Center"
+
+# Read the version without importing the package: the docs build does not install it.
+_init_py = (Path(__file__).resolve().parents[2] / "autosubmit_api" / "__init__.py").read_text(
+    encoding="utf-8"
+)
+release = re.search(r'^__version__ = "([^"]+)"', _init_py, re.MULTILINE).group(1)
+version = ".".join(release.split(".")[:2])
 
 # -- General configuration
 
-extensions = ["sphinxcontrib.openapi"]
+extensions = []
 
 html_theme = "pydata_sphinx_theme"
 

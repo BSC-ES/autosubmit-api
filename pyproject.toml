@@ -56,6 +56,11 @@ test = [
 ]
 postgres = ["psycopg2"]
 mypy = ["mypy==2.4.1"]
+docs = [
+    "sphinx==8.*",
+    "pydata-sphinx-theme==0.16.*",
+    "sphinx-autobuild==2024.10.*",
+]
 
 all = [
     "autosubmit-api[test]",
