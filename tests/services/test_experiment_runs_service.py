@@ -1,12 +1,9 @@
 import pytest
 
-from types import SimpleNamespace
-
 from autosubmit_api.exceptions import InternalError
 from autosubmit_api.models.experiment import ExperimentRunStatus
 from autosubmit_api.models.responses import ExperimentRunsResponse
 from autosubmit_api.repositories.experiment_run import ExperimentRunModel
-from autosubmit_api.services import experiment_runs
 from autosubmit_api.services.experiment_runs import ExperimentRunsService, _run_status
 
 EXPID = "a000"
