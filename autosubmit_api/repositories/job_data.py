@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 from typing import Any
 
 from pydantic import BaseModel, field_validator
-from sqlalchemy import Engine, Table, create_engine, or_
+from sqlalchemy import Engine, Table, create_engine, inspect, or_
 
 from autosubmit_api.config.basicConfig import APIBasicConfig
 from autosubmit_api.database import tables
@@ -86,52 +86,57 @@ class ExperimentJobDataModel(BaseModel):
 class ExperimentJobDataRepository(ABC):
     @abstractmethod
     def get_last_job_data_by_run_id(self, run_id: int) -> list[ExperimentJobDataModel]:
-        """Gets last job data of an specific run id"""
+        """Gets last job data of an specific run id."""
 
     @abstractmethod
     def get_last_job_data(self) -> list[ExperimentJobDataModel]:
-        """Gets last job data"""
+        """Gets last job data."""
 
     @abstractmethod
     def get_jobs_by_name(self, job_name: str) -> list[ExperimentJobDataModel]:
-        """Gets historical job data by job_name"""
+        """Gets historical job data by job_name."""
 
     @abstractmethod
     def get_last_job_data_by_name(self, job_name: str) -> ExperimentJobDataModel:
-        """Gets last job data of a specific job name"""
+        """Gets last job data of a specific job name."""
 
     @abstractmethod
     def get_last_job_data_by_name_list(
         self, job_names: list[str]
     ) -> list[ExperimentJobDataModel]:
-        """Gets last job data of a specific list of job names"""
+        """Gets last job data of a specific list of job names."""
 
     @abstractmethod
     def get_all(self) -> list[ExperimentJobDataModel]:
-        """Gets all job data"""
+        """Gets all job data."""
 
     @abstractmethod
     def get_job_data_COMPLETED_by_rowtype_run_id(
         self, rowtype: int, run_id: int
     ) -> list[ExperimentJobDataModel]:
-        """Gets job data by rowtype and run id"""
+        """Gets job data by rowtype and run id."""
 
     @abstractmethod
     def get_job_data_COMPLETD_by_section(
         self, section: str
     ) -> list[ExperimentJobDataModel]:
-        """Gets job data by section"""
+        """Gets job data by section."""
+
+    @abstractmethod
+    def get_job_data_by_status(self, status: str) -> list[ExperimentJobDataModel]:
+        """Gets job data by status."""
 
 
 class ExperimentJobDataSQLRepository(ExperimentJobDataRepository):
     def __init__(self, expid: str, engine: Engine, valid_tables: list[Table]):
         self.expid = expid
         self.engine = engine
-        self.table = tables.check_table_schema(self.engine, valid_tables)
-        if self.table is None:
+        table = tables.check_table_schema(self.engine, valid_tables)
+        if table is None:
             if len(valid_tables) == 0:
                 raise ValueError("No valid tables provided.")
-            self.table = valid_tables[0]
+            table = valid_tables[0]
+        self.table: Table = table
 
     def get_last_job_data_by_run_id(self, run_id: int):
         with self.engine.connect() as conn:
@@ -196,7 +201,7 @@ class ExperimentJobDataSQLRepository(ExperimentJobDataRepository):
             raise ValueError(f"No job data found for job name: {job_name}")
 
     def get_last_job_data_by_name_list(self, job_names: list[str]):
-        rows = []
+        rows: list[Any] = []
         with self.engine.connect() as conn:
             for chunk in iter_param_chunks(job_names):
                 statement = (
@@ -256,6 +261,23 @@ class ExperimentJobDataSQLRepository(ExperimentJobDataRepository):
                         (self.table.c.member == section),
                     ),
                 )
+                .order_by(self.table.c.id)
+            )
+            result = conn.execute(statement).all()
+
+        return [
+            ExperimentJobDataModel.model_validate(row, from_attributes=True)
+            for row in result
+        ]
+
+    def get_job_data_by_status(self, status: str):
+        with self.engine.connect() as conn:
+            if not inspect(conn).has_table(self.table.name, self.table.schema):
+                return []
+
+            statement = (
+                self.table.select()
+                .where(self.table.c.status == status)
                 .order_by(self.table.c.id)
             )
             result = conn.execute(statement).all()
