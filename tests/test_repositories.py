@@ -3,6 +3,7 @@ from typing import Any
 from uuid import uuid4
 
 import pytest
+from sqlalchemy import create_engine
 
 from autosubmit_api.common.utils import Status
 from autosubmit_api.exceptions import ExperimentNotFoundError
@@ -22,7 +23,11 @@ from autosubmit_api.repositories.job_data import (
     ExperimentJobDataModel,
     create_experiment_job_data_repository,
 )
-from autosubmit_api.repositories.job_packages import create_job_packages_repository
+from autosubmit_api.repositories.job_packages import (
+    JobPackagesSQLRepository,
+    create_job_packages_repository,
+    get_wrapper_jobs_table,
+)
 from autosubmit_api.repositories.jobs import (
     JobRow,
     JobsPklRepository,
@@ -732,6 +737,17 @@ class TestJobsRepositoryWrapperFilter:
 
         assert total > 0
         assert without_wrapper == total
+
+    def test_wrappers_jobs_table_is_none_without_packaging(self):
+        """An experiment whose database has no packaging table should report none."""
+        engine = create_engine("sqlite:///:memory:")
+
+        assert get_wrapper_jobs_table("a007", engine) is None
+
+    def test_job_packages_repository_requires_a_table(self):
+        """A packaging repository needs a table to read in order to be built."""
+        with pytest.raises(ValueError):
+            JobPackagesSQLRepository("a007", create_engine("sqlite:///:memory:"), [])
 
     def test_sql_grouping_by_wrapper_without_packaging_counts_as_na(
         self, fixture_mock_basic_config

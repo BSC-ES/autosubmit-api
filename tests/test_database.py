@@ -41,6 +41,13 @@ class TestDatabase:
         assert counter == count_pid_lsof(current_pid)
 
 
+class TestTableSchema:
+    def test_no_candidate_table_no_inspect(self):
+        """If no table provided, the database should not be inspected."""
+        engine = MagicMock(spec=Engine)
+        assert tables.check_table_schema(engine, []) is None
+
+
 class TestExecuteUpsert:
     def test_insert_new_row(self, fixture_dummy_db: Tuple[Engine, Table]):
         engine, table = fixture_dummy_db
@@ -205,12 +212,12 @@ class TestExecuteUpsert:
             assert row is None
 
     def upsert_row_on_legacy_table_without_unique_constraint(self):
-        """
-        Regression test for the hubs: the as_times.db ``experiment_status``
-        tables deployed may not have a PRIMARY KEY/UNIQUE constraint on ``exp_id``
-        so a native ``ON CONFLICT`` clause would raise.
-        ``upsert_row`` must fall back to a schema-agnostic DELETE+INSERT on
-        SQLite and native upsert on PostgreSQL.
+        """Regression test for a legacy ``experiment_status`` table.
+
+        The as_times.db ``experiment_status`` tables deployed may not have a
+        PRIMARY KEY/UNIQUE constraint on ``exp_id`` so a native ``ON CONFLICT``
+        clause would raise. ``upsert_row`` must fall back to a schema-agnostic
+        DELETE+INSERT on SQLite and native upsert on PostgreSQL.
         """
         engine = create_engine("sqlite:///:memory:")
         meta = MetaData()
@@ -250,10 +257,7 @@ class TestExecuteUpsert:
     def test_upsert_row_inserts_and_replaces(
         self, fixture_dummy_db: Tuple[Engine, Table]
     ):
-        """
-        ``upsert_row`` must insert a new row if it does not exist, and replace the existing row if it does.
-        Tested on a dummy table with a PRIMARY KEY on ``id``.
-        """
+        """Check that ``upsert_or_replace`` inserts or replaces a row."""
         engine, table = fixture_dummy_db
         with engine.connect() as conn:
             # Insert a new row
