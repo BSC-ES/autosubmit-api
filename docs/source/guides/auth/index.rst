@@ -27,7 +27,7 @@ The API offers these endpoints to authenticate users:
 The **Login endpoints** will generate a JWT token with its ``Bearer`` prefix (version >= 4.0.1b4) that will be used to authenticate the user in the API. This tokens will last 5 days.
 
 
-.. important:: You must to set up the environment variable ``SECRET_KEY`` in production environments to generate the custom token securely.
+.. important:: You must set up the environment variable ``SECRET_KEY`` in production environments to generate the custom token securely.
 
 
 CAS
@@ -36,7 +36,8 @@ CAS
 Regarding the API, the key points to enable **CAS** are:
 
 - You need to set up the environment variables with prefix ``CAS_`` as it is explained in :ref:`configuration` which identifies the third-party authentication service.
-- You need to add your authorized (allowed to be authenticated) URLs to the ``.autosubmitrc`` configuration under
+- You need to add your authorized (allowed to be authenticated) URLs to the ``[clients]``
+  section of the ``.autosubmitrc`` configuration file:
 
     In the example below, ``https://myhost.com/`` has been previously authorized to request authentication from **CAS**; and, by this setting, it is also authorized to be part of the authentication process at the ``API`` level.
     
@@ -49,7 +50,7 @@ Regarding the API, the key points to enable **CAS** are:
 GitHub Oauth App
 ^^^^^^^^^^^^^^^^^^^^
 
-To se tup the **GitHub OAuth App** authentication, you need to:
+To set up the **GitHub OAuth App** authentication, you need to:
 
 - Create a GitHub OAuth App in your GitHub account.
 - Set up the environment variables with prefix ``GITHUB_OAUTH_CLIENT_`` as it is explained in :ref:`configuration` which identifies the third-party authentication service.

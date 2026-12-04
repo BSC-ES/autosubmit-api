@@ -16,7 +16,7 @@ Once Autosubmit API is installed, the Command Line Interface can be used:
     run background tasks on start.
   ``--disable-bg-tasks``
     disable background tasks.
-  ``-b BIND, --``
+  ``-b BIND, --bind BIND``
     bind BIND  the socket to bind
   ``-w WORKERS, --workers WORKERS``
     the number of worker processes for handling requests
@@ -42,4 +42,4 @@ Once Autosubmit API is installed, the Command Line Interface can be used:
     The number of seconds to wait for requests on a Keep-Alive connection.
 
 
-You can go to the API reference here: `Reference <../api.html>`_ (Outdated. Go to :ref:`openapiGuide` to see how to generate the latest API specification)
+See :ref:`openapiGuide` for the endpoints that serve the latest API specification.

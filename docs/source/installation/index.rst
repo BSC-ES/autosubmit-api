@@ -11,7 +11,7 @@ Autosubmit API can be easily installed via pip:
     pip install autosubmit-api # >=4.0 (recommended)
 
 
-Then, you can check it's installation and check server options:
+Then, you can check its installation and check server options:
 
 .. code-block:: bash
 
