@@ -282,7 +282,7 @@ def _date_to_str_space(date_str):
       return ""
 
 
-def get_average_total_time(jobs: list[object]) -> float:
+def get_average_total_time(jobs: list["Job"]) -> float:
   """Job has attribute total_time (See JobFactory)."""
   if len(jobs):
     average = sum(job.total_time for job in jobs)/ len(jobs)
@@ -333,23 +333,23 @@ def timestamp_to_datetime_format(timestamp: int | None) -> str | None:
     return None
 
 
-def datechunk_to_year(chunk_unit: int, chunk_size: int) -> float:
+def datechunk_to_year(chunk_unit: str, chunk_size: int) -> float:
     """Gets chunk unit and size and returns the value in years.
 
     :param chunk_unit: The unit of the chunk (year, month, day, hour).
     :param chunk_size: The size of the chunk in the given unit.
     :return: The size of the chunk in years.
     """    
-    chunk_size = chunk_size * 1.0
+    size_in_years = float(chunk_size)
     # options = ["year", "month", "day", "hour"]
     if (chunk_unit == "year"):
-        return chunk_size
+        return size_in_years
     elif (chunk_unit == "month"):
-        return chunk_size / 12
+        return size_in_years / 12
     elif (chunk_unit == "day"):
-        return chunk_size / 365
+        return size_in_years / 365
     elif (chunk_unit == "hour"):
-        return chunk_size / 8760
+        return size_in_years / 8760
     else:
         return 0.0
 
