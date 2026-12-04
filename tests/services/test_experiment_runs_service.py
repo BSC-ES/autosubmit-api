@@ -1,9 +1,12 @@
 import pytest
 
+from types import SimpleNamespace
+
 from autosubmit_api.exceptions import InternalError
 from autosubmit_api.models.experiment import ExperimentRunStatus
 from autosubmit_api.models.responses import ExperimentRunsResponse
 from autosubmit_api.repositories.experiment_run import ExperimentRunModel
+from autosubmit_api.services import experiment_runs
 from autosubmit_api.services.experiment_runs import ExperimentRunsService, _run_status
 
 EXPID = "a000"
@@ -130,6 +133,24 @@ class TestListRuns:
         with pytest.raises(InternalError):
             service.list_runs()
 
+    def test_metrics_failure_does_not_hide_runs(self, history_exists):
+        """If metrics computation fails, the run list is still returned."""
+        def failing_job_data_repo_factory(expid: str):
+            raise OSError("cannot read completed job data")
+
+        service = ExperimentRunsService(
+            expid=EXPID,
+            runs_repo=MockExperimentRunRepository([make_run()]),
+            history_exists=history_exists,
+            job_data_repo_factory=failing_job_data_repo_factory,
+        )
+
+        response = service.list_runs()
+
+        assert len(response.runs) == 1
+        assert response.runs[0].sypd is None
+        assert response.runs[0].asypd is None
+
     @pytest.mark.parametrize(
         (
             "finish",
@@ -151,6 +172,7 @@ class TestListRuns:
             (123, 9, 10, 1, 0, 0, 0, 0, ExperimentRunStatus.FAILED),
             (123, 28, 55, 0, 3, 0, 0, 0, ExperimentRunStatus.SUSPENDED),
             (123, 5, 10, 0, 0, 0, 0, 0, ExperimentRunStatus.UNKNOWN),
+            (123, 7, 8, 1, 0, 1, 0, 0, ExperimentRunStatus.FAILED),
         ],
         ids=[
             "running",
@@ -161,6 +183,7 @@ class TestListRuns:
             "failed with finish timestamp",
             "suspended with finish timestamp",
             "unknown with finish timestamp",
+            "failed with finish timestamp and running jobs",
         ],
     )
     def test_run_status(
