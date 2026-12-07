@@ -11,6 +11,9 @@ The API documentation is generated automatically from the API code and is availa
 
 The OpenAPI specification is generated using the FastAPI library and the Swagger UI and Redoc are served by the FastAPI library as well.
 
+The :ref:`apiReference` in this documentation is built from the same specification, so
+every endpoint, parameter and response schema is listed there, grouped by resource.
+
 .. note:: You might need to set the environment variable ``AS_API_ROOT_PATH`` if you are serving the API with a reverse proxy to make the Swagger UI and Redoc work properly.
 
 

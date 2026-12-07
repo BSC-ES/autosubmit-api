@@ -1,0 +1,20 @@
+{#- Stripe-style page actions: Copy for LLM / View as Markdown / Ask about this page.
+    Needs sphinx_llm.txt, which publishes <page>.html.md and a <link rel="alternate"
+    type="text/markdown"> in <head>. The script removes the bar on pages without one. -#}
+<div class="page-actions" role="toolbar" aria-label="Page actions">
+  <button type="button" class="pa-btn" id="pa-copy" title="Copy this page as Markdown, ready to paste into an LLM">
+    <i class="fa-regular fa-copy"></i><span>Copy for LLM</span>
+  </button>
+  <a class="pa-btn" id="pa-view" target="_blank" rel="noopener" title="Open the Markdown version of this page">
+    <i class="fa-brands fa-markdown"></i><span>View as Markdown</span>
+  </a>
+  <details class="pa-ask">
+    <summary class="pa-btn" title="Ask an AI assistant about this page">
+      <i class="fa-solid fa-wand-magic-sparkles"></i><span>Ask about this page</span>
+    </summary>
+    <div class="pa-menu">
+      <a id="pa-claude" target="_blank" rel="noopener">Open in Claude</a>
+      <a id="pa-chatgpt" target="_blank" rel="noopener">Open in ChatGPT</a>
+    </div>
+  </details>
+</div>

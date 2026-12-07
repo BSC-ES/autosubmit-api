@@ -1,8 +1,8 @@
 from enum import Enum
-from typing import Any, Dict, List, Optional
+from typing import Annotated, Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from autosubmit_api.auth import auth_token_dependency
 from autosubmit_api.config.config_file import read_config_file
@@ -24,9 +24,7 @@ router = APIRouter()
 def get_ssh_public_keys(
     user_id: Optional[str] = Depends(auth_token_dependency()),
 ) -> List[str]:
-    """
-    Get the SSH public keys from the configuration file.
-    """
+    """Get the SSH public keys from the configuration file."""
     config = read_config_file()
     ssh_keys = config.get("RUNNER_CONFIGURATION", {}).get("SSH_PUBLIC_KEYS", [])
 
@@ -40,9 +38,7 @@ def get_ssh_public_keys(
 def get_runner_configuration_profiles(
     user_id: Optional[str] = Depends(auth_token_dependency()),
 ) -> Dict[str, Any]:
-    """
-    Get the runner configuration profiles from the configuration file.
-    """
+    """Get the runner configuration profiles from the configuration file."""
     config = read_config_file()
     profiles = config.get("RUNNER_CONFIGURATION", {}).get("PROFILES", {})
 
@@ -56,9 +52,7 @@ def get_runner_configuration_profiles(
 def get_runner_configuration_endpoints(
     user_id: Optional[str] = Depends(auth_token_dependency()),
 ) -> Dict[str, Any]:
-    """
-    Get the runner configuration endpoints from the configuration file.
-    """
+    """Get the runner configuration endpoints from the configuration file."""
     config = read_config_file()
     endpoints = config.get("RUNNER_CONFIGURATION", {}).get("ENDPOINTS", {})
     if not isinstance(endpoints, dict):
@@ -78,26 +72,53 @@ def get_runner_configuration_endpoints(
 
 
 class RunnerEndpointBody(BaseModel):
-    profile_name: str
-    profile_params: Optional[Dict[str, Any]] = None
-    command_params: Optional[Dict[str, Any]] = None
+    profile_name: Annotated[
+        str,
+        Field(description="Name of the runner profile defined in the configuration."),
+    ]
+    profile_params: Annotated[
+        Optional[Dict[str, Any]],
+        Field(description="Parameters that override the selected profile."),
+    ] = None
+    command_params: Annotated[
+        Optional[Dict[str, Any]],
+        Field(description="Parameters passed to the runner command."),
+    ] = None
 
 
 class SetJobStatusCmdParams(BaseModel):
-    job_names_list: Optional[list[str]] = None
-    final_status: Optional[str] = None
-    filter_chunks: Optional[str] = None
-    filter_status: Optional[str] = None
-    filter_type: Optional[str] = None
-    filter_type_chunk: Optional[str] = None
-    filter_type_chunk_split: Optional[str] = None
-    check_wrapper: bool = False
-    update_version: bool = False
+    job_names_list: Annotated[
+        Optional[list[str]],
+        Field(description="Jobs whose status is set. Omit to use the filters."),
+    ] = None
+    final_status: Annotated[
+        Optional[str], Field(description="Status assigned to the selected jobs.")
+    ] = None
+    filter_chunks: Annotated[Optional[str], Field(description="Chunk filter.")] = None
+    filter_status: Annotated[
+        Optional[str], Field(description="Current-status filter.")
+    ] = None
+    filter_type: Annotated[Optional[str], Field(description="Job type filter.")] = None
+    filter_type_chunk: Annotated[
+        Optional[str], Field(description="Chunk type filter.")
+    ] = None
+    filter_type_chunk_split: Annotated[
+        Optional[str], Field(description="Split type filter.")
+    ] = None
+    check_wrapper: Annotated[
+        bool, Field(description="Check the wrapper status as well.")
+    ] = False
+    update_version: Annotated[
+        bool, Field(description="Update the experiment version after the change.")
+    ] = False
 
 
 class SetJobStatusBody(RunnerEndpointBody):
-    expid: str
-    command_params: SetJobStatusCmdParams
+    expid: Annotated[str, Field(description="Experiment identifier.")]
+    command_params: Annotated[  # type: ignore[assignment]
+        SetJobStatusCmdParams,
+        Field(description="Parameters passed to the runner command."),
+    ]
 
 
 class RunnerEndpointsCategory(str, Enum):
@@ -119,9 +140,7 @@ async def set_job_status(
     body: SetJobStatusBody,
     user_id: Optional[str] = Depends(auth_token_dependency()),
 ) -> Dict[str, Any]:
-    """
-    Set the job status for an experiment using the specified runner profile.
-    """
+    """Set the job status for an experiment using the specified runner profile."""
     if not _endpoint_enabled(RunnerEndpointsCategory.SET_JOB_STATUS.value):
         raise HTTPException(
             status_code=403,
@@ -137,11 +156,9 @@ async def set_job_status(
             f"Processing profile: {body.profile_name}. Profile data: {profile}"
         )
 
-        runner_type, module_loader_type, modules = (
-            profile.get("RUNNER_TYPE"),
-            profile.get("MODULE_LOADER_TYPE"),
-            profile.get("MODULES"),
-        )
+        runner_type = profile["RUNNER_TYPE"]
+        module_loader_type = profile["MODULE_LOADER_TYPE"]
+        modules = profile.get("MODULES")
 
         runner_extra_params = get_runner_extra_params(profile)
 
@@ -163,7 +180,7 @@ async def set_job_status(
 
 
 class RunExperimentBody(RunnerEndpointBody):
-    expid: str
+    expid: Annotated[str, Field(description="Experiment identifier.")]
 
 
 @router.post("/command/run-experiment", name="Run an experiment")
@@ -171,9 +188,7 @@ async def run_experiment(
     body: RunExperimentBody,
     user_id: Optional[str] = Depends(auth_token_dependency()),
 ) -> Dict[str, Any]:
-    """
-    Run an experiment using the specified runner profile.
-    """
+    """Run an experiment using the specified runner profile."""
     if not _endpoint_enabled(RunnerEndpointsCategory.RUNNER_RUN.value):
         raise HTTPException(
             status_code=403,
@@ -190,11 +205,9 @@ async def run_experiment(
             f"Processing profile: {body.profile_name}. Profile data: {profile}"
         )
 
-        runner_type, module_loader_type, modules = (
-            profile.get("RUNNER_TYPE"),
-            profile.get("MODULE_LOADER_TYPE"),
-            profile.get("MODULES"),
-        )
+        runner_type = profile["RUNNER_TYPE"]
+        module_loader_type = profile["MODULE_LOADER_TYPE"]
+        modules = profile.get("MODULES")
 
         runner_extra_params = get_runner_extra_params(profile)
 
@@ -213,7 +226,7 @@ async def run_experiment(
 
 
 class GetRunnerRunStatusBody(BaseModel):
-    expid: str
+    expid: Annotated[str, Field(description="Experiment identifier.")]
 
 
 @router.post(
@@ -223,9 +236,7 @@ async def get_runner_run_status(
     body: GetRunnerRunStatusBody,
     user_id: Optional[str] = Depends(auth_token_dependency()),
 ) -> Dict[str, Any]:
-    """
-    Get the status of the runner run for a given experiment ID.
-    """
+    """Get the status of the runner run for a given experiment ID."""
     if not _endpoint_enabled(RunnerEndpointsCategory.RUNNER_RUN.value):
         raise HTTPException(
             status_code=403,
@@ -261,7 +272,7 @@ async def get_runner_run_status(
 
 
 class StopExperimentBody(BaseModel):
-    expid: str
+    expid: Annotated[str, Field(description="Experiment identifier.")]
 
 
 @router.post("/command/stop-experiment", name="Stop an experiment")
@@ -269,9 +280,7 @@ async def stop_experiment(
     body: StopExperimentBody,
     user_id: Optional[str] = Depends(auth_token_dependency()),
 ) -> Dict[str, Any]:
-    """
-    Stop an experiment using the specified runner profile.
-    """
+    """Stop an experiment using the specified runner profile."""
     if not _endpoint_enabled(RunnerEndpointsCategory.RUNNER_RUN.value):
         raise HTTPException(
             status_code=403,
@@ -294,20 +303,39 @@ async def stop_experiment(
 
 
 class CreateExperimentCmdParams(BaseModel):
-    description: Optional[str] = None
-    git_repo: Optional[str] = None
-    git_branch: Optional[str] = None
-    minimal: bool = False
-    config_path: Optional[str] = None
-    hpc: Optional[str] = None
-    use_local_minimal: bool = False
-    operational: bool = False
-    testcase: bool = False
-    copy: Optional[str] = None
+    description: Annotated[
+        Optional[str], Field(description="Experiment description.")
+    ] = None
+    git_repo: Annotated[
+        Optional[str], Field(description="Git repository of the experiment.")
+    ] = None
+    git_branch: Annotated[
+        Optional[str], Field(description="Git branch of the experiment.")
+    ] = None
+    minimal: Annotated[bool, Field(description="Create a minimal experiment.")] = False
+    config_path: Annotated[
+        Optional[str], Field(description="Path to the experiment configuration.")
+    ] = None
+    hpc: Annotated[Optional[str], Field(description="HPC platform.")] = None
+    use_local_minimal: Annotated[
+        bool, Field(description="Use the local minimal configuration.")
+    ] = False
+    operational: Annotated[
+        bool, Field(description="Create an operational experiment.")
+    ] = False
+    testcase: Annotated[bool, Field(description="Create a test-case experiment.")] = (
+        False
+    )
+    copy: Annotated[
+        Optional[str], Field(description="Experiment whose configuration is copied.")
+    ] = None  # type: ignore[assignment]
 
 
 class CreateExperimentBody(RunnerEndpointBody):
-    command_params: CreateExperimentCmdParams
+    command_params: Annotated[  # type: ignore[assignment]
+        CreateExperimentCmdParams,
+        Field(description="Parameters passed to the create-experiment command."),
+    ]
 
 
 @router.post("/command/create-experiment", name="Create an experiment")
@@ -315,9 +343,7 @@ async def create_experiment(
     body: CreateExperimentBody,
     user_id: Optional[str] = Depends(auth_token_dependency()),
 ) -> Dict[str, Any]:
-    """
-    Create an experiment using the specified runner profile.
-    """
+    """Create an experiment using the specified runner profile."""
     if not _endpoint_enabled(RunnerEndpointsCategory.CREATE_EXPERIMENT.value):
         raise HTTPException(
             status_code=403,
@@ -339,11 +365,9 @@ async def create_experiment(
             f"Processing profile: {body.profile_name}. Profile data: {profile}"
         )
 
-        runner_type, module_loader_type, modules = (
-            profile.get("RUNNER_TYPE"),
-            profile.get("MODULE_LOADER_TYPE"),
-            profile.get("MODULES"),
-        )
+        runner_type = profile["RUNNER_TYPE"]
+        module_loader_type = profile["MODULE_LOADER_TYPE"]
+        modules = profile.get("MODULES")
 
         runner_extra_params = get_runner_extra_params(profile)
 
@@ -363,8 +387,8 @@ async def create_experiment(
 
 
 class UpdateExperimentBody(RunnerEndpointBody):
-    expid: str
-    description: str
+    expid: Annotated[str, Field(description="Experiment identifier.")]
+    description: Annotated[str, Field(description="New experiment description.")]
 
 
 @router.post(
@@ -374,9 +398,7 @@ async def update_experiment_description(
     body: UpdateExperimentBody,
     user_id: Optional[str] = Depends(auth_token_dependency()),
 ) -> Dict[str, Any]:
-    """
-    Update the description of an experiment using the specified runner profile.
-    """
+    """Update the description of an experiment using the specified runner profile."""
     if not _endpoint_enabled(RunnerEndpointsCategory.UPDATE_EXPERIMENT_DETAILS.value):
         raise HTTPException(
             status_code=403,
@@ -396,11 +418,9 @@ async def update_experiment_description(
             f"Processing profile: {body.profile_name}. Profile data: {profile}"
         )
 
-        runner_type, module_loader_type, modules = (
-            profile.get("RUNNER_TYPE"),
-            profile.get("MODULE_LOADER_TYPE"),
-            profile.get("MODULES"),
-        )
+        runner_type = profile["RUNNER_TYPE"]
+        module_loader_type = profile["MODULE_LOADER_TYPE"]
+        modules = profile.get("MODULES")
 
         runner_extra_params = get_runner_extra_params(profile)
 

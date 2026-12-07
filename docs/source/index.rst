@@ -26,7 +26,7 @@ Autosubmit API
    /installation/index
    /configuration/index
    /usage/index
-   /api
+   /api/index
    /guides/index
 
 
