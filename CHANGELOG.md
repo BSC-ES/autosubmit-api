@@ -9,6 +9,7 @@
 * Add extended view to `/v4/experiments/{expid}/jobs` endpoint to support lazy loading and pagination in the tree view - Issue #261 by @ntorqulu
 * Substitute if/elif/else chain in `color_status` with a direct lookup - Issue #326 by @agenticsymphony-tech
 * `/v4/experiments/{expid}/jobs` orders the jobs by date, member, section, chunk and split instead of by name - Issue #420 by @ntorqulu
+* `/v4/experiments/{expid}/runs` lists run entries with its run statuses - Issue #401 by @ntorqulu
 
 #### Bug fixes
 
@@ -21,6 +22,7 @@
 * Tightened `requests` upper bound to `<2.33.0` matching the ceiling imposed by `autosubmit` v4.1.17 dependency (`requests<=2.32.5`) - By @ntorqulu
 * Removed deprecation warnings from the test suite by replacing deprecated calls (`Column.copy()`, Pydantic `Field(example=...)`, `testcontainers.postgres`...) - Issue #387 by @ntorqulu
 * Added a `mypy` CI job that type-checks the Python files changed in each PR - Issue #427 by @ntorqulu
+* Replaced `fastapi[all]` with `fastapi` and only the dependencies the project uses: `uvicorn[standard]` and `httpx2`/`httpx` (required by `fastapi.testclient.TestClient`) moved to the `test`. Unused dependencies that came with `fastapi[all] (`jinja2`, `python-multipart`, `itsdangerous`, `email-validator`, `pydantic-settings`, `pydantic-extra-types`, `fastapi-cli`/`fastar`, and the OpenTelemetry SDK/exporter) are no longer installed #401 by @ntorqulu
 
 ### Release v4.2.0 - Release date: 2026-09-28
 
