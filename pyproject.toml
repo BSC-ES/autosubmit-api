@@ -23,7 +23,7 @@ classifiers = [
 ]
 
 dependencies = [
-    "fastapi[all]==0.162.5",
+    "fastapi==0.162.5",
     "pyjwt>=2.8,<2.16",
     # requests upper bound mirrors autosubmit's requests upper bound.
     # Review the dependency version once autosubmit is updated.
@@ -40,13 +40,16 @@ dependencies = [
     "SQLAlchemy~=2.0.23",
     "python-cas>=1.6,<1.8",
     "autosubmit~=4.1.17",
-    "uvicorn>=0.36,<0.55",
+    "uvicorn[standard]>=0.36,<0.55",
     "uvicorn-worker~=0.4.0",
     "paramiko",
 ]
 
 [project.optional-dependencies]
 test = [
+    # Required by fastapi.testclient.TestClient (starlette>=1 uses httpx2, older starlette requires httpx).
+    "httpx2>=2.0.0",
+    "httpx>=0.27,<0.29",
     "pytest",
     "pytest-cov",
     "pytest-asyncio",
