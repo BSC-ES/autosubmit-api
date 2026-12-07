@@ -24,7 +24,6 @@ classifiers = [
 
 dependencies = [
     "fastapi[all]==0.162.5",
-    "opentelemetry-api>=1.44,<1.46",
     "pyjwt>=2.8,<2.16",
     # requests upper bound mirrors autosubmit's requests upper bound.
     # Review the dependency version once autosubmit is updated.
