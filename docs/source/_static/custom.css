@@ -32,7 +32,38 @@
   border: 0;
 }
 
-/* Page actions (Copy for LLM / View as Markdown / Ask about this page) */
+/* Use the available width with consistent side padding, like the Autosubmit docs. */
+.bd-main .bd-content .bd-article-container {
+  max-width: 100%;
+  margin-inline: 0 auto;
+  min-width: 0;
+  padding: 0;
+}
+
+.bd-main .bd-content .bd-article {
+  max-width: 100%;
+  min-width: 0;
+  padding: 1rem;
+}
+
+.bd-main .bd-content {
+  padding-inline: 1rem;
+}
+
+.bd-container > .bd-container__inner.bd-page-width {
+  padding-top: 0;
+  padding-inline: 0;
+  margin-top: 0;
+}
+
+#pst-primary-sidebar {
+  width: 15rem;
+  min-width: 15rem;
+  max-width: 15rem;
+  flex: 0 0 15rem;
+}
+
+/* Page actions (Copy for LLM / Ask about this page) */
 .page-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: flex-end; }
 .page-actions .pa-btn {
   display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; list-style: none;

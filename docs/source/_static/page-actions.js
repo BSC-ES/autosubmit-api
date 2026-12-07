@@ -1,4 +1,4 @@
-// Page actions: Copy for LLM, View as Markdown, Ask about this page.
+// Page actions: Copy for LLM, Ask about this page.
 // The Markdown version of each page is produced at build time by sphinx_llm.txt.
 (function () {
   "use strict";
@@ -10,9 +10,6 @@
     var link = document.querySelector('link[rel="alternate"][type="text/markdown"]');
     if (!link) { bar.remove(); return; }  // search, index and other pages without Markdown
     var mdUrl = new URL(link.getAttribute("href"), window.location.href).href;
-
-    // View as Markdown
-    document.getElementById("pa-view").href = mdUrl;
 
     // Copy for LLM
     var copyBtn = document.getElementById("pa-copy");
