@@ -1,24 +1,24 @@
-"""Write the app's OpenAPI specification to ``docs/source/api/openapi.json``.
+"""Write the app's OpenAPI specification to docs/source/api/openapi.json.
 
-The docs build generates this file automatically so nothing has to be committed.
+The file is generated from the app and is not committed. CI, Read the Docs and
+``make -C docs html`` run this script before building the docs. It needs the project
+installed with its docs extra: ``pip install -e .[docs]``.
 """
 
-import sys
+import json
+import os
+import tempfile
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO_ROOT / "docs" / "source" / "_ext"))
-
-from openapi_spec import write_spec
-
-OUTPUT = REPO_ROOT / "docs" / "source" / "api" / "openapi.json"
-
-
-def main() -> int:
-    changed = write_spec(OUTPUT)
-    print(f"{'Wrote' if changed else 'Unchanged:'} {OUTPUT}")
-    return 0
-
+OUTPUT = Path(__file__).resolve().parents[1] / "source" / "api" / "openapi.json"
 
 if __name__ == "__main__":
-    sys.exit(main())
+    with tempfile.TemporaryDirectory() as home:
+        # Importing the app creates databases under the user's home.
+        Path(home, "debug", "autosubmit", "metadata").mkdir(parents=True)
+        os.environ["HOME"] = home
+        from autosubmit_api.app import app
+
+        spec = app.openapi()
+    OUTPUT.write_text(json.dumps(spec, indent=2, sort_keys=False) + "\n")
+    print(f"Wrote {OUTPUT}")

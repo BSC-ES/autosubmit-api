@@ -11,12 +11,13 @@ project = "Autosubmit API"
 copyright = "2026, Barcelona Supercomputing Center, BSC"
 author = "Barcelona Supercomputing Center"
 
-# Read the version from the source file: conf.py runs before the extensions and must not
-# import the package (importing the app has side effects, see _ext/openapi_spec.py).
+# Read the version from the source file; importing the app here has side effects.
 _init_py = (Path(__file__).resolve().parents[2] / "autosubmit_api" / "__init__.py").read_text(
     encoding="utf-8"
 )
-release = re.search(r'^__version__ = "([^"]+)"', _init_py, re.MULTILINE).group(1)
+_version_match = re.search(r'^__version__ = "([^"]+)"', _init_py, re.MULTILINE)
+assert _version_match, "Cannot read __version__ from autosubmit_api/__init__.py"
+release = _version_match.group(1)
 version = ".".join(release.split(".")[:2])
 
 # -- General configuration
@@ -26,13 +27,11 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent / "_ext"))
 
 extensions = [
-    "openapi_spec",
     "openapi_resources",
     "installation",
     "sphinxcontrib.openapi",
     "sphinx_design",
     "sphinx_copybutton",
-    "sphinx.ext.extlinks",
 ]
 
 def _format_python_versions(versions: list[str]) -> str:
@@ -49,8 +48,9 @@ def _supported_python_versions() -> list[str]:
     )
     requires_python = re.search(
         r'^requires-python\s*=\s*"([^"]+)"', pyproject, re.MULTILINE
-    ).group(1)
-    specifiers = SpecifierSet(requires_python)
+    )
+    assert requires_python, "Cannot read requires-python from pyproject.toml"
+    specifiers = SpecifierSet(requires_python.group(1))
 
     versions: list[str] = []
     for minor in range(0, 100):

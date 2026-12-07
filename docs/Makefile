@@ -20,10 +20,11 @@ ALLSPHINXOPTS   = -d $(BUILDDIR)/doctrees $(PAPEROPT_$(PAPER)) $(SPHINXOPTS) sou
 # the i18n builder cannot share the environment and doctrees with the others
 I18NSPHINXOPTS  = $(PAPEROPT_$(PAPER)) $(SPHINXOPTS) source
 
-.PHONY: help clean watch html dirhtml singlehtml pickle json htmlhelp qthelp devhelp epub latex latexpdf text man changes linkcheck doctest coverage gettext
+.PHONY: help openapi clean watch html dirhtml singlehtml pickle json htmlhelp qthelp devhelp epub latex latexpdf text man changes linkcheck doctest coverage gettext
 
 help:
 	@echo "Please use \`make <target>' where <target> is one of"
+	@echo "  openapi    to regenerate source/api/openapi.json from the app"
 	@echo "  html       to make standalone HTML files"
 	@echo "  watch      to make standalone HTML files and watch for changes"
 	@echo "  dirhtml    to make HTML files named index.html in directories"
@@ -53,7 +54,7 @@ help:
 clean:
 	rm -rf $(BUILDDIR)/*
 
-watch: clean
+watch: clean openapi
 	@echo
 	@echo "Building and watching for changes in the documentation."
 	sphinx-autobuild "$(SOURCEDIR)" "$(BUILDDIR)" \
@@ -67,7 +68,11 @@ watch: clean
 			--watch='autosubmit' \
 			$(SPHINXOPTS) $(O)
 
-html:
+# The OpenAPI specification is generated from the app and is not committed.
+openapi:
+	python scripts/export_openapi.py
+
+html: openapi
 	$(SPHINXBUILD) -b html $(ALLSPHINXOPTS) $(BUILDDIR)/html
 	@echo
 	@echo "Build finished. The HTML pages are in $(BUILDDIR)/html."

@@ -10,6 +10,7 @@ from pathlib import Path
 from docutils import nodes
 from sphinx import addnodes
 from sphinx.application import Sphinx
+from sphinx.errors import ExtensionError
 from sphinx.transforms import SphinxTransform
 from sphinx.util import logging
 
@@ -66,35 +67,35 @@ def _escape(text: str) -> str:
     return text.replace("*", r"\*").replace("|", r"\|")
 
 
-def _type_of(schema: dict, schemas: dict, owners: dict, page: str) -> str:
+def _type_of(schema: dict, schemas: dict, owners: dict) -> str:
     """Human-readable type, with links to other documented schemas."""
     if "$ref" in schema:
         name = _ref_name(schema["$ref"])
-        return _schema_link(name, schemas, owners, page)
+        return _schema_link(name, schemas, owners)
     for key in ("anyOf", "oneOf"):
         if key in schema:
-            parts = [_type_of(s, schemas, owners, page) for s in schema[key]]
+            parts = [_type_of(s, schemas, owners) for s in schema[key]]
             parts = [p for p in parts if p != "null"]
             return " or ".join(dict.fromkeys(parts)) or "null"
     if "allOf" in schema:
-        return " and ".join(_type_of(s, schemas, owners, page) for s in schema["allOf"])
+        return " and ".join(_type_of(s, schemas, owners) for s in schema["allOf"])
     if "enum" in schema:
         return "enum"
     t = schema.get("type", "object")
     if isinstance(t, list):
         t = " or ".join(x for x in t if x != "null") or "null"
     if t == "array":
-        return "array of " + _type_of(schema.get("items", {}), schemas, owners, page)
+        return "array of " + _type_of(schema.get("items", {}), schemas, owners)
     if t == "object" and "additionalProperties" in schema:
         ap = schema["additionalProperties"]
         return "map of " + (
-            _type_of(ap, schemas, owners, page) if isinstance(ap, dict) else "any"
+            _type_of(ap, schemas, owners) if isinstance(ap, dict) else "any"
         )
     fmt = schema.get("format")
     return f"{t} ({fmt})" if fmt else t
 
 
-def _schema_link(name: str, schemas: dict, owners: dict, page: str) -> str:
+def _schema_link(name: str, schemas: dict, owners: dict) -> str:
     if name in owners:
         return f":ref:`{_display_name(name)} <{_label(name)}>`"
     return f"``{_display_name(name)}``"
@@ -108,7 +109,7 @@ def _enum_values(schema: dict) -> list:
     return schema.get("enum", [])
 
 
-def _schema_rst(name: str, schemas: dict, owners: dict, page: str) -> str:
+def _schema_rst(name: str, schemas: dict, owners: dict) -> str:
     schema = schemas[name]
     title = _display_name(name)
     out = [f".. _{_label(name)}:", "", title, "^" * len(title), ""]
@@ -153,7 +154,7 @@ def _schema_rst(name: str, schemas: dict, owners: dict, page: str) -> str:
         flag = "" if prop in required else " *(optional)*"
         out += [
             f"   * - ``{prop}``{flag}",
-            f"     - {_type_of(sub, schemas, owners, page)}",
+            f"     - {_type_of(sub, schemas, owners)}",
             f"     - {desc or '—'}",
         ]
     out.append("")
@@ -164,6 +165,11 @@ def _schema_rst(name: str, schemas: dict, owners: dict, page: str) -> str:
 def _generate(app: Sphinx) -> None:
     cfg = app.config
     spec_path = Path(app.srcdir, cfg.openapi_spec).resolve()
+    if not spec_path.exists():
+        raise ExtensionError(
+            f"{spec_path} is missing. Generate it first: "
+            "python docs/scripts/export_openapi.py"
+        )
     out_dir = Path(app.srcdir, cfg.openapi_output_dir)
     resources = cfg.openapi_resources
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
@@ -257,7 +263,7 @@ def _generate(app: Sphinx) -> None:
         if per_page[slug]:
             lines += ["Objects", "-------", ""]
             for name in sorted(per_page[slug], key=_display_name):
-                lines += [_schema_rst(name, schemas, owners, slug), ""]
+                lines += [_schema_rst(name, schemas, owners), ""]
         generated.add(f"{slug}.rst")
         _atomic_write(out_dir / f"{slug}.rst", "\n".join(lines))
 
