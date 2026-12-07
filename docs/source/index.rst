@@ -37,8 +37,8 @@ Autosubmit API
 
    <div class="row gap-4 mb-4 align-items-center">
       <div class="col d-flex flex-column justify-content-center" style="min-width: 16rem;">
-         <img src="_static/Logo.svg" class="logo__image only-light" alt="Autosubmit API" style="max-width: 13rem;"/>
-         <img src="_static/Logo.svg" class="logo__image only-dark pst-js-only" alt="Autosubmit API" style="max-width: 13rem;"/>
+         <img src="_static/Logo.svg" class="logo__image only-light" style="max-width: 13rem;"/>
+         <img src="_static/Logo.svg" class="logo__image only-dark pst-js-only" style="max-width: 13rem;"/>
          <p class="fs-5">
             An open-source Python <strong>REST API</strong> that monitors, analyzes and
             controls workflows managed by
