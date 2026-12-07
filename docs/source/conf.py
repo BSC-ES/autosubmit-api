@@ -11,7 +11,8 @@ project = "Autosubmit API"
 copyright = "2026, Barcelona Supercomputing Center, BSC"
 author = "Barcelona Supercomputing Center"
 
-# Read the version without importing the package: the docs build does not install it.
+# Read the version from the source file: conf.py runs before the extensions and must not
+# import the package (importing the app has side effects, see _ext/openapi_spec.py).
 _init_py = (Path(__file__).resolve().parents[2] / "autosubmit_api" / "__init__.py").read_text(
     encoding="utf-8"
 )
@@ -25,6 +26,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent / "_ext"))
 
 extensions = [
+    "openapi_spec",
     "openapi_resources",
     "installation",
     "sphinxcontrib.openapi",

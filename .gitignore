@@ -71,6 +71,7 @@ instance/
 # Sphinx documentation
 docs/_build/
 docs/source/api/endpoints/generated/
+docs/source/api/openapi.json
 
 # PyBuilder
 .pybuilder/

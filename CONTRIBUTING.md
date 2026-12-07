@@ -18,16 +18,11 @@ make -C docs html
 make -C docs watch # live on http://localhost:8099
 ```
 
-The API reference is generated from the OpenAPI spec committed at
-`docs/source/api/openapi.json`. After changing a route or a Pydantic model, refresh it and
-commit the result:
+The API reference is generated at build time from the running app. To inspect the generated specification locally:
 
 ```bash
-python docs/scripts/export_openapi.py
+python docs/scripts/export_openapi.py 
 ```
-
-CI fails if the committed spec is stale or if a route is not covered by exactly one
-resource in `openapi_resources`.
 
 ## Docstring conventions
 
