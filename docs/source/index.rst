@@ -53,15 +53,7 @@ Autosubmit API
          </div>
       </div>
       <div class="col" style="min-width: 16rem;">
-         <div class="border rounded p-3 shadow-sm">
-            <div class="text-uppercase small fw-semibold mb-2" style="color: var(--pst-color-text-muted);">At a glance</div>
-            <ul class="mb-0 ps-3">
-               <li>JSON REST API with an OpenAPI specification</li>
-               <li>Experiments, jobs, runs, ETA and runners</li>
-               <li>CAS, GitHub OAuth2 or OpenID Connect</li>
-               <li>Swagger UI and ReDoc on the running server</li>
-            </ul>
-         </div>
+         <img src="_static/api-isometric.svg" class="dark-light" alt="Isometric diagram of API clients, authentication, an API server, ETA and runners exchanging requests." style="width: 100%; height: auto;"/>
       </div>
    </div>
 
