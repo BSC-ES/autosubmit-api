@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 
@@ -19,6 +20,16 @@ SKIP_SCHEMAS = {
 
 
 # helpers
+def _atomic_write(path: Path, text: str) -> None:
+    """Write atomically, so parallel Sphinx builds never see a half-written page."""
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    try:
+        tmp.write_text(text, encoding="utf-8")
+        tmp.replace(path)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
 def _display_name(name: str) -> str:
     """``autosubmit_api__routers__v4__runners__Foo`` -> ``Foo``."""
     return name.split("__")[-1]
@@ -155,9 +166,8 @@ def _generate(app: Sphinx) -> None:
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
     schemas = spec.get("components", {}).get("schemas", {})
     out_dir.mkdir(parents=True, exist_ok=True)
-    for old in out_dir.glob("*.rst"):
-        old.unlink()
-    (out_dir / ".gitignore").write_text("*\n!.gitignore\n", encoding="utf-8")
+    _atomic_write(out_dir / ".gitignore", "*\n!.gitignore\n")
+    generated: set[str] = set()
 
     # 1. assign every operation to exactly one resource
     patterns = {r["slug"]: [re.compile(p) for p in r["include"]] for r in resources}
@@ -188,7 +198,6 @@ def _generate(app: Sphinx) -> None:
                 )
             else:
                 ops_by_resource[hits[0]].append((method, path, op))
-
 
     # 2. schemas used by each resource's operations (transitively). First resource owns it
     owners: dict[str, str] = {}
@@ -239,7 +248,8 @@ def _generate(app: Sphinx) -> None:
             ]
             lines += [f"      {p}" for p in r["include"]]
             lines.append("")
-        (out_dir / f"{slug}.rst").write_text("\n".join(lines), encoding="utf-8")
+        generated.add(f"{slug}.rst")
+        _atomic_write(out_dir / f"{slug}.rst", "\n".join(lines))
 
     # 4. landing page
     idx = [
@@ -275,7 +285,14 @@ def _generate(app: Sphinx) -> None:
         + [f"   {r['slug']}" for r in resources]
         + [""]
     )
-    (out_dir / "index.rst").write_text("\n".join(idx), encoding="utf-8")
+    generated.add("index.rst")
+    _atomic_write(out_dir / "index.rst", "\n".join(idx))
+
+    # Drop pages for resources that were removed from the registry. This runs after all new
+    # pages are in place, so a concurrent build never reads a directory with pages missing.
+    for old in out_dir.glob("*.rst"):
+        if old.name not in generated:
+            old.unlink(missing_ok=True)
 
 
 def setup(app: Sphinx):

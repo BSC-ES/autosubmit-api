@@ -49,10 +49,12 @@
     }
     var claude = document.getElementById("pa-claude");
     var chatgpt = document.getElementById("pa-chatgpt");
+    var gepeto = document.getElementById("pa-gepeto");
     claude.href = "https://claude.ai/new?q=";
     chatgpt.href = "https://chatgpt.com/?q=";
     claude.addEventListener("click", open("https://claude.ai/new?q="));
     chatgpt.addEventListener("click", open("https://chatgpt.com/?q="));
+    gepeto.addEventListener("click", open("https://gepeto.bsc.es/?q="));
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
