@@ -18,6 +18,20 @@
   background-color: transparent;
 }
 
+/* The landing page uses its logo as the visual title. Keep the h1 for the page title,
+   accessibility and PDF output, but hide it in the rendered page. */
+#autosubmit-api > h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* Page actions (Copy for LLM / View as Markdown / Ask about this page) */
 .page-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: flex-end; }
 .page-actions .pa-btn {
