@@ -69,4 +69,4 @@ You will find the coverage report in `htmlcov/index.html`
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for code stype and doctring conventions before submitting a pull request.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for code style and docstring conventions before submitting a pull request.

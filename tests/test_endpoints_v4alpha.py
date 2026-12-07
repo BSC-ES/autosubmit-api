@@ -93,9 +93,9 @@ class TestCreateJobList:
 
             mock_create_job_list.assert_awaited_once_with(
                 RANDOM_EXPID,
-                check_wrapper=params.get("check_wrapper"),
-                update_version=params.get("update_version"),
-                force=params.get("force"),
+                check_wrapper=params.get("check_wrapper", False),
+                update_version=params.get("update_version", False),
+                force=params.get("force", False),
             )
 
 

@@ -185,14 +185,14 @@ async def get_experiment_runner_status(
 
 class CreateJobListBody(GetRunnerBody):
     check_wrapper: Annotated[
-        Optional[bool], Field(description="Check the wrapper status as well.")
-    ] = None
+        bool, Field(description="Check the wrapper status as well.")
+    ] = False
     update_version: Annotated[
-        Optional[bool], Field(description="Update the experiment version.")
-    ] = None
+        bool, Field(description="Update the experiment version.")
+    ] = False
     force: Annotated[
-        Optional[bool], Field(description="Recreate the job list even if it exists.")
-    ] = None
+        bool, Field(description="Recreate the job list even if it exists.")
+    ] = False
 
 
 @router.post("/experiments/{expid}/create-job-list", name="Create job list")

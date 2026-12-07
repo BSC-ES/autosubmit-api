@@ -66,10 +66,12 @@ Errors share one JSON shape:
      - A parameter or body field failed validation. ``error_message`` names each invalid
        field, for example ``Invalid value for 'page_size': ...``.
    * - ``500``
-     - Unexpected server error. Details are in the API log, not in the response.
+     - The operation failed on the server. When it fails inside Autosubmit, ``error_message``
+       carries the reason; unhandled errors return ``An unexpected error occurred.`` and the
+       traceback is written to the API log.
 
 .. note::
 
-   The interactive Swagger UI and the endpoint reference below describe ``422`` responses
-   with FastAPI's default ``detail`` list. The API itself returns the ``error`` /
-   ``error_message`` body shown above.
+   The interactive Swagger UI and the generated endpoint reference (:ref:`apiEndpoints`)
+   describe ``422`` responses with FastAPI's default ``detail`` list. The API itself returns
+   the ``error`` / ``error_message`` body shown above.

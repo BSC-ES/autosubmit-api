@@ -5,8 +5,8 @@ API Reference
 
 The Autosubmit API is a JSON REST API built with `FastAPI <https://fastapi.tiangolo.com/>`_.
 It exposes the experiments, jobs, runs and runners managed by an Autosubmit installation.
-This section is generated from the API's own OpenAPI specification, so every endpoint,
-parameter and response schema shown here matches release |release|.
+The endpoint reference is generated from the API's own OpenAPI specification, so every
+route, parameter and response schema matches release |release|.
 
 .. grid:: 1 1 2 2
    :gutter: 3
@@ -70,28 +70,14 @@ Start the server (see :ref:`installation`) and call any endpoint. With the defau
          resp.raise_for_status()
          print(resp.json())
 
-Interactive documentation
--------------------------
+Live documentation
+------------------
 
-A running API also serves its own live documentation, which always reflects the
-deployed version:
+A running API also serves the same documentation, generated from the deployed code so it
+always matches the installed version. See :ref:`openapiGuide`.
 
-.. list-table::
-   :widths: 25 75
-   :header-rows: 1
-
-   * - Path
-     - Description
-   * - ``GET /openapi.json``
-     - OpenAPI specification
-   * - ``GET /docs``
-     - Swagger UI, with *Try it out*
-   * - ``GET /redoc``
-     - ReDoc
-
-Prefix the paths with your ``AS_API_ROOT_PATH`` when the API is served behind a reverse
-proxy (see :ref:`openapiGuide`). The specification used to build this reference can be
-downloaded here: :download:`openapi.json <openapi.json>`.
+The specification used to build this reference can be downloaded here:
+:download:`openapi.json <openapi.json>`.
 
 .. toctree::
    :hidden:

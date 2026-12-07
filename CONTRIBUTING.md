@@ -6,7 +6,7 @@
 
 **Mailing list:** <autosubmit@bsc.es>
 
-Thanks for contributing to Autosubmit API project. This document describes the conventions we enforce in pull requests. It focuses on doctrings, as currently we have style mismatches that we are progressively fixing.
+Thanks for contributing to Autosubmit API project. This document describes the conventions we enforce in pull requests. It focuses on docstrings, as currently we have style mismatches that we are progressively fixing.
 
 ## Building the documentation
 
@@ -29,13 +29,13 @@ python docs/scripts/export_openapi.py
 CI fails if the committed spec is stale or if a route is not covered by exactly one
 resource in `openapi_resources`.
 
-## Doctring conventions
+## Docstring conventions
 
-We build the documentation with Sphinx, so doctrings follow **PEP 257** standards with **Sphinx (reST) field lists**. This is the established style used in the codebase; new code should be consistent with it.
+We build the documentation with Sphinx, so docstrings follow **PEP 257** standards with **Sphinx (reST) field lists**. This is the established style used in the codebase; new code should be consistent with it.
 
 ### Structure
 
-- Document every public module, class, function and method. Private helpers need a docstring only when their behaviour is nto obvious from the name and signature.
+- Document every public module, class, function and method. Private helpers need a docstring only when their behaviour is not obvious from the name and signature.
 - Start the docstring with a short one-line summary, ending with a period.
 - Put the summary on the same line as the opening quotes. If the docstring has a body, leave one blank line between the summary and the body.
 
@@ -70,5 +70,5 @@ Parameters and return values should be typed in the method signature. There is n
 
 ### Endpoints and models
 
-- **FastAPI routes**: the endpoint title comes from the route's `name=` argument, and the docstring becomes the OpenAPI description. Write route doctrings for API consumers: what the endpoint answers and which identifiers it needs.
+- **FastAPI routes**: the endpoint title comes from the route's `name=` argument, and the docstring becomes the OpenAPI description. Write route docstrings for API consumers: what the endpoint answers and which identifiers it needs.
 - **Pydantic models**: a short class docstring states what the model represents. Individual fields are documented with `Field(description=...)` (or `args=` for query and body models) so they are able to reach teh OpenAPI schema too.

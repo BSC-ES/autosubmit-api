@@ -3,8 +3,9 @@
 Configuration
 =============
 
-Autosubmit API reads its configuration from environment variables and from an
-optional YAML file. Set the values before starting the server.
+Autosubmit API reads its configuration from environment variables, from the Autosubmit
+configuration file, and from an optional YAML file. Set the values before starting the
+server.
 
 Where to set variables
 ----------------------
@@ -104,3 +105,48 @@ the following options:
 Background tasks can also be controlled from the command line:
 ``autosubmit_api start --disable-bg-tasks`` skips them, and
 ``--init-bg-tasks`` runs them once at startup.
+
+Autosubmit configuration
+************************
+
+The API reads the Autosubmit configuration file (``.autosubmitrc``) to locate the data it
+serves. It looks for the file in this order, and uses the first one that exists:
+
+#. the ``AUTOSUBMIT_CONFIGURATION`` environment variable, when it points to a file;
+#. ``./.autosubmitrc`` in the working directory of the server;
+#. ``~/.autosubmitrc``;
+#. ``/etc/autosubmitrc``.
+
+A minimal file for a default Autosubmit installation:
+
+.. code-block:: ini
+
+   [database]
+   path = /home/autosubmit/database
+   backend = sqlite
+   filename = autosubmit.db
+
+   [local]
+   path = /home/autosubmit/experiments
+
+   [graph]
+   path = /home/autosubmit/metadata/graph
+
+   [statusdb]
+   path = /home/autosubmit/metadata/test
+   filename = status.db
+
+   [clients]
+   authorized = https://myhost.com/
+
+``[database]`` and ``[local]`` tell Autosubmit where the experiment database and the
+experiment directories are; the API reuses them to list experiments. ``[graph]`` and
+``[statusdb]`` are where the API caches graph layouts and job status data. ``[clients]``
+lists the URLs allowed to start a CAS login (see :ref:`authGuide`).
+
+Point the server at a specific file, for example when the service user has no home
+directory of its own, with:
+
+.. code-block:: bash
+
+   AUTOSUBMIT_CONFIGURATION=/etc/autosubmitrc autosubmit_api start --bind 127.0.0.1:8000
