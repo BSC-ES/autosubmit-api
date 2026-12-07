@@ -221,7 +221,7 @@ async def create_job_list(
             body.runner_extra_params.model_dump() if body.runner_extra_params else {}
         )
         runner = get_runner(body.runner, module_loader, **runner_extra_params)
-        await runner.create_job_list(  # type: ignore[call-arg]
+        await runner.create_job_list(
             expid,
             check_wrapper=body.check_wrapper,
             update_version=body.update_version,
