@@ -81,6 +81,7 @@ html_static_path = ["_static"]
 html_logo = "_static/img/Logo.svg"
 
 html_css_files = ["css/custom.css"]
+html_js_files = ["js/page-actions.js"]
 templates_path = ["_templates"]
 
 html_context = {

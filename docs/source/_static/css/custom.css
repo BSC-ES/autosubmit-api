@@ -62,3 +62,62 @@
   max-width: 15rem;
   flex: 0 0 15rem;
 }
+
+/* "Ask about this section" action bar */
+.page-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.75rem;
+}
+
+.page-actions .pa-btn {
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--pst-color-border);
+  border-radius: 9999px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.page-actions .pa-btn i,
+.page-actions .pa-btn svg {
+  margin-right: 0.35rem;
+}
+
+.page-actions .pa-btn:hover {
+  border-color: var(--pst-color-primary);
+  color: var(--pst-color-primary);
+}
+
+.page-actions summary::-webkit-details-marker {
+  display: none;
+}
+
+.page-actions .pa-ask {
+  position: relative;
+}
+
+.page-actions .pa-menu {
+  position: absolute;
+  right: 0;
+  z-index: 10;
+  margin-top: 0.35rem;
+  min-width: 9rem;
+  padding: 0.25rem;
+  background: var(--pst-color-background);
+  border: 1px solid var(--pst-color-border);
+  border-radius: 0.375rem;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 15%);
+}
+
+.page-actions .pa-menu a {
+  display: block;
+  padding: 0.3rem 0.75rem;
+  border-radius: 0.3rem;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.page-actions .pa-menu a:hover {
+  background: var(--pst-color-surface);
+}
