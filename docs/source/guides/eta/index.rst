@@ -1,7 +1,7 @@
 .. _eta:
 
 Understanding the Experiment ETA
-################################
+================================
 
 The ETA (Estimated Time of Arrival) endpoint predicts how much time
 remains for an experiment section to finish. It is available at:
@@ -13,7 +13,7 @@ remains for an experiment section to finish. It is available at:
 The ``section`` query parameter is optional and defaults to ``SIM``.
 
 How the estimation works
-========================
+------------------------
 
 The ETA is based on the average runtime of already completed chunks:
 
@@ -35,7 +35,7 @@ The ETA is based on the average runtime of already completed chunks:
     eta = avg_runtime × remaining
 
 Requisites
-==========
+----------
 
 The ETA estimation can only be computed if the experiment:
 
@@ -45,7 +45,7 @@ The ETA estimation can only be computed if the experiment:
    ``SIM``) is defined with ``RUNNING: chunk``.
 
 Example
-=======
+-------
 
 An experiment with 5 SIM chunks configured with ``RUNNING: chunk``::
 

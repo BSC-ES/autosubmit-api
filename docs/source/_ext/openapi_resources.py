@@ -7,7 +7,10 @@ import os
 import re
 from pathlib import Path
 
+from docutils import nodes
+from sphinx import addnodes
 from sphinx.application import Sphinx
+from sphinx.transforms import SphinxTransform
 from sphinx.util import logging
 
 logger = logging.getLogger(__name__)
@@ -108,7 +111,7 @@ def _enum_values(schema: dict) -> list:
 def _schema_rst(name: str, schemas: dict, owners: dict, page: str) -> str:
     schema = schemas[name]
     title = _display_name(name)
-    out = [f".. _{_label(name)}:", "", title, "-" * len(title), ""]
+    out = [f".. _{_label(name)}:", "", title, "^" * len(title), ""]
     if schema.get("description"):
         out += [_escape(schema["description"]), ""]
 
@@ -206,7 +209,14 @@ def _generate(app: Sphinx) -> None:
         refs: list[str] = []
         for _m, _p, op in ops_by_resource[r["slug"]]:
             _walk_refs(
-                {k: v for k, v in op.items() if k in ("requestBody", "responses")}, refs
+                # Parameters count too: an operation may reference a schema (such as an
+                # enum) only from a query or path parameter.
+                {
+                    k: v
+                    for k, v in op.items()
+                    if k in ("parameters", "requestBody", "responses")
+                },
+                refs,
             )
         seen: list[str] = []
         stack = list(dict.fromkeys(refs))
@@ -230,10 +240,6 @@ def _generate(app: Sphinx) -> None:
         if r.get("intro"):
             lines += [r["intro"].strip(), ""]
         n_ops = len(ops_by_resource[slug])
-        if per_page[slug]:
-            lines += ["Objects", "-------", ""]
-            for name in sorted(per_page[slug], key=_display_name):
-                lines += [_schema_rst(name, schemas, owners, slug), ""]
         if n_ops:
             rel = (
                 Path("..") / ".." / Path(cfg.openapi_spec).name
@@ -248,6 +254,10 @@ def _generate(app: Sphinx) -> None:
             ]
             lines += [f"      {p}" for p in r["include"]]
             lines.append("")
+        if per_page[slug]:
+            lines += ["Objects", "-------", ""]
+            for name in sorted(per_page[slug], key=_display_name):
+                lines += [_schema_rst(name, schemas, owners, slug), ""]
         generated.add(f"{slug}.rst")
         _atomic_write(out_dir / f"{slug}.rst", "\n".join(lines))
 
@@ -259,9 +269,9 @@ def _generate(app: Sphinx) -> None:
         "=========",
         "",
         (
-            "Routes are grouped by resource. Each page starts with the resource's objects (the JSON "
-            "shapes it returns or accepts) followed by its endpoints, each with parameters, request "
-            "body, responses and an example. Whether a route requires a token depends on "
+            "Routes are grouped by resource. Each page starts with the resource's endpoints, each "
+            "with parameters, request body, responses and an example, followed by its objects (the "
+            "JSON shapes it returns or accepts). Whether a route requires a token depends on "
             "``PROTECTION_LEVEL``; see :ref:`apiAuthentication`."
         ),
         "",
@@ -295,9 +305,57 @@ def _generate(app: Sphinx) -> None:
             old.unlink(missing_ok=True)
 
 
+class EndpointSections(SphinxTransform):
+    """Turn each rendered endpoint into a section, so it appears in the page TOC.
+
+    ``sphinxcontrib-openapi`` renders operations as definition lists, which never show
+    up in the "On this page" navigation. The section title is the operation signature
+    (``GET /v4/experiments``); it replaces the signature line to avoid repeating it.
+    """
+
+    default_priority = 480
+
+    def apply(self, **kwargs) -> None:
+        for desc in list(self.document.findall(addnodes.desc)):
+            if desc.get("domain") != "http" or desc.get("objtype") not in HTTP_METHODS:
+                continue
+
+            signature = next(
+                (
+                    child
+                    for child in desc.children
+                    if isinstance(child, addnodes.desc_signature)
+                ),
+                None,
+            )
+            if signature is None:
+                continue
+
+            title = signature.astext()
+            section = nodes.section(ids=list(signature.get("ids", [])))
+            section += nodes.title("", title)
+            content = next(
+                (
+                    child
+                    for child in desc.children
+                    if isinstance(child, addnodes.desc_content)
+                ),
+                None,
+            )
+            if content is not None:
+                for child in list(content.children):
+                    section += child
+
+            # Keep the operation id (``#get--v4-experiments``) working.
+            for node_id in section["ids"]:
+                self.document.ids[node_id] = section
+            desc.replace_self(section)
+
+
 def setup(app: Sphinx):
     app.add_config_value("openapi_spec", "api/openapi.json", "env")
     app.add_config_value("openapi_output_dir", "api/endpoints/generated", "env")
     app.add_config_value("openapi_resources", [], "env")
     app.connect("builder-inited", _generate)
+    app.add_transform(EndpointSections)
     return {"parallel_read_safe": True, "parallel_write_safe": True}

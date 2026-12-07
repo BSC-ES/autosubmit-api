@@ -49,7 +49,7 @@ The Autosubmit API have some configuration options that can be modified by setti
 - **`SECRET_KEY`**: The secret key to encode the JWT tokens from the Authorization Module. **Important to be set up on production.**
 - **`AS_API_ROOT_PATH`**: The root path of the API. This is useful if you are serving it with a reverse proxy. Default is an empty string.
 
-To see the full list go to: https://autosubmit-api.readthedocs.io/en/latest/configuration/
+To see the full list go to: https://autosubmit-api.readthedocs.io/en/latest/getting-started/configuration.html
 
 ## How to run tests
 

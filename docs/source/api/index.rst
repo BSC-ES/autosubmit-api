@@ -1,8 +1,7 @@
 .. _apiReference:
 
-#############
 API Reference
-#############
+=============
 
 The Autosubmit API is a JSON REST API built with `FastAPI <https://fastapi.tiangolo.com/>`_.
 It exposes the experiments, jobs, runs and runners managed by an Autosubmit installation.
@@ -37,9 +36,9 @@ parameter and response schema shown here matches release |release|.
       Copy-paste ``curl`` and Python walkthroughs.
 
 Quick start
-===========
+-----------
 
-Start the server (see :ref:`usage`) and call any endpoint. With the default
+Start the server (see :ref:`installation`) and call any endpoint. With the default
 ``PROTECTION_LEVEL=ALL`` a token is required (see :ref:`apiAuthentication`):
 
 .. tab-set::
@@ -49,26 +48,30 @@ Start the server (see :ref:`usage`) and call any endpoint. With the default
       .. code-block:: bash
 
          export AS_API_HOST=localhost:8000
-         curl -H "Authorization: Bearer $TOKEN" \
+         # The token field returned by the login endpoints, including "Bearer ".
+         export TOKEN='Bearer <jwt>'
+         curl -H "Authorization: $TOKEN" \
               "http://$AS_API_HOST/v4/experiments?page_size=5"
 
    .. tab-item:: Python
 
       .. code-block:: python
 
+         import os
+
          import requests
 
          resp = requests.get(
              "http://localhost:8000/v4/experiments",
              params={"page_size": 5},
-             headers={"Authorization": f"Bearer {token}"},
+             headers={"Authorization": os.environ["TOKEN"]},
              timeout=30,
          )
          resp.raise_for_status()
          print(resp.json())
 
 Interactive documentation
-=========================
+-------------------------
 
 A running API also serves its own live documentation, which always reflects the
 deployed version:

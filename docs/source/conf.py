@@ -3,6 +3,8 @@
 import re
 from pathlib import Path
 
+from packaging.specifiers import SpecifierSet
+
 # -- Project information
 
 project = "Autosubmit API"
@@ -24,16 +26,47 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "_ext"))
 
 extensions = [
     "openapi_resources",
+    "installation",
     "sphinxcontrib.openapi",
     "sphinx_design",
     "sphinx_copybutton",
     "sphinx.ext.extlinks",
-    "llm_markdown_fixes",
-    "sphinx_llm.txt",
 ]
 
-rst_prolog = """
+def _format_python_versions(versions: list[str]) -> str:
+    """Join versions for prose: ``3.10, 3.11 or 3.12``."""
+    if len(versions) < 2:
+        return "".join(versions)
+    return ", ".join(versions[:-1]) + " or " + versions[-1]
+
+
+def _supported_python_versions() -> list[str]:
+    """List the supported Python minor releases declared in ``requires-python``."""
+    pyproject = (Path(__file__).resolve().parents[2] / "pyproject.toml").read_text(
+        encoding="utf-8"
+    )
+    requires_python = re.search(
+        r'^requires-python\s*=\s*"([^"]+)"', pyproject, re.MULTILINE
+    ).group(1)
+    specifiers = SpecifierSet(requires_python)
+
+    versions: list[str] = []
+    for minor in range(0, 100):
+        version = f"3.{minor}"
+        if specifiers.contains(version):
+            versions.append(version)
+        elif versions:
+            # Stop at the first release outside the supported range.
+            break
+    return versions
+
+
+python_versions = _format_python_versions(_supported_python_versions())
+python_max = _supported_python_versions()[-1]
+
+rst_prolog = f"""
 .. |api_host| replace:: ``$AS_API_HOST``
+.. |python_versions| replace:: {python_versions}
 """
 
 copybutton_prompt_text = r"\$ |>>> "
@@ -43,10 +76,9 @@ html_theme = "pydata_sphinx_theme"
 
 html_static_path = ["_static"]
 
-html_logo = "_static/Logo.svg"
+html_logo = "_static/img/Logo.svg"
 
-html_css_files = ["custom.css"]
-html_js_files = ["page-actions.js"]
+html_css_files = ["css/custom.css"]
 templates_path = ["_templates"]
 
 html_context = {
@@ -56,7 +88,6 @@ html_context = {
 }
 
 html_theme_options = {
-    "article_header_end": ["page-actions"],
     "header_links_before_dropdown": 6,
     "show_nav_level": 2,
     "icon_links": [

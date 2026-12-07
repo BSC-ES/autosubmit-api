@@ -1,7 +1,7 @@
 .. _performanceMetrics:
 
 Understanding the Performance Metrics
-#######################################
+=====================================
 
 
 Autosubmit computes metrics to measure experiment performance. Besides the
@@ -11,7 +11,7 @@ variations of SYPD, *Actual Simulated Years Per Day* (ASYPD) and *Real
 Simulated Years Per Day* (RSYPD).
 
 Metrics Definition
-==================
+------------------
 
 Each experiment has defined a `Parallelization` variable (estimation is defined below), :math:`k`, which is the
 number of requested *Processing Elements* (PE), and the number of simulated
@@ -47,7 +47,7 @@ Let :math:`t_s` be the time, in seconds, that the first SIM job started. Let
 **Experiment's Real Simulated Years Per Day**: :math:`RSYPD = \frac{\sum_{i \in C} y_i \cdot 86400}{t_f - t_s}`
 
 Generalization of SYPD and ASYPD
-================================
+--------------------------------
 
 AutosubmitAPI can also compute SYPD and ASYPD for any job that has a `chunk` value.
 These jobs share the same attributes as SIM jobs. Only `COMPLETED` jobs are considered.
@@ -60,7 +60,7 @@ job.
 **Generalized Actual Simulated Years Per Day**: :math:`ASYPD_i = \frac{y_i \cdot 86400}{(q_i + r_i) + \frac{1}{|P|}\sum_{j \in P}(q_j+r_j)}`
 
 Parallelization estimation
-==========================
+--------------------------
 
 .. code-block:: python
 
