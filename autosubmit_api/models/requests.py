@@ -13,27 +13,56 @@ DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 class ExperimentsSearchRequest(BaseModel):
-    query: str | None = None
-    only_active: bool = True
-    owner: str | None = None
-    exp_type: Literal["test", "operational", "experiment"] | None = None
-    autosubmit_version: str | None = None
-    hpc: str | None = None
+    query: Annotated[
+        str | None,
+        Field(description="Case-insensitive text matched against the experiment name."),
+    ] = None
+    only_active: Annotated[
+        bool,
+        Field(description="Return only experiments that have not finished."),
+    ] = True
+    owner: Annotated[
+        str | None, Field(description="Filter by the user who created the experiment.")
+    ] = None
+    exp_type: Annotated[
+        Literal["test", "operational", "experiment"] | None,
+        Field(description="Experiment type."),
+    ] = None
+    autosubmit_version: Annotated[
+        str | None, Field(description="Autosubmit version used by the experiment.")
+    ] = None
+    hpc: Annotated[
+        str | None, Field(description="HPC platform where the experiment runs.")
+    ] = None
 
-    order_by: Literal["expid", "created", "description"] | None = None
-    order_desc: bool = False
+    order_by: Annotated[
+        Literal["expid", "created", "description"] | None,
+        Field(description="Field used to sort the results."),
+    ] = None
+    order_desc: Annotated[
+        bool, Field(description="Sort in descending order when true.")
+    ] = False
 
     page: Annotated[
         int, Field(ge=1, description="Page number", json_schema_extra={"example": 1})
     ] = 1
-    page_size: int = PAGINATION_LIMIT_DEFAULT
+    page_size: Annotated[
+        int,
+        Field(
+            description=(
+                "Number of experiments per page. "
+                "A non-positive value disables pagination."
+            ),
+            json_schema_extra={"example": PAGINATION_LIMIT_DEFAULT},
+        ),
+    ] = PAGINATION_LIMIT_DEFAULT
 
 
 class JobsSearchRequest(BaseModel):
-    view: Annotated[JobView,
-        Field(description="View type", json_schema_extra={"example": "base"}),] = (
-        JobView.BASE
-    )
+    view: Annotated[
+        JobView,
+        Field(description="View type", json_schema_extra={"example": "base"}),
+    ] = JobView.BASE
     job_name: Annotated[
         str | None,
         Field(
@@ -87,7 +116,7 @@ class JobsSearchRequest(BaseModel):
     @classmethod
     def _check_job_name(cls, job_name: str | None) -> str | None:
         """A job always has a name, so an empty name is not a filter.
-        
+
         :param job_name: The job name filter.
         :return: The job name filter, or None if it is empty.
         """

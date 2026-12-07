@@ -1,6 +1,6 @@
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, RootModel
+from pydantic import BaseModel, Field, RootModel
 
 from autosubmit_api.models.experiment import (
     BaseExperimentRun,
@@ -13,26 +13,42 @@ from autosubmit_api.models.pagination import PaginationInfo
 
 
 class AuthResponse(BaseModel):
-    authenticated: bool
-    user: str | None
+    authenticated: Annotated[
+        bool, Field(description="Whether the request carries a valid token.")
+    ]
+    user: Annotated[
+        str | None, Field(description="Identifier of the authenticated user, if any.")
+    ]
 
 
 class LoginResponse(AuthResponse):
-    token: str | None
-    message: str | None
+    token: Annotated[
+        str | None,
+        Field(description="JWT to send in the ``Authorization`` header."),
+    ]
+    message: Annotated[
+        str | None, Field(description="Human-readable result of the login.")
+    ]
 
 
 class ExperimentRunsResponse(BaseModel):
-    runs: list[BaseExperimentRun]
+    runs: Annotated[
+        list[BaseExperimentRun], Field(description="Runs of the experiment.")
+    ]
 
 
 class RoutesResponse(BaseModel):
-    routes: list[RouteInfo]
+    routes: Annotated[list[RouteInfo], Field(description="Routes of the router.")]
 
 
 class ExperimentsSearchResponse(BaseModel):
-    experiments: list[ExperimentSearchItem]
-    pagination: PaginationInfo
+    experiments: Annotated[
+        list[ExperimentSearchItem],
+        Field(description="Experiments matching the search."),
+    ]
+    pagination: Annotated[
+        PaginationInfo, Field(description="Pagination of the result set.")
+    ]
 
 
 class ExperimentJobItem(BaseModel):
@@ -42,97 +58,135 @@ class ExperimentJobItem(BaseModel):
     """
 
     # ``quick`` view: minimum content of the job list
-    name: str
-    status: str
+    name: Annotated[str, Field(description="Job name.")]
+    status: Annotated[str, Field(description="Job status.")]
     # ``base`` view: content of the job list entry
-    priority: int | None = None
-    section: str | None = None  # Also returned by the ``extended`` view
-    date: str | None = None
-    member: str | None = None
-    chunk: int | None = None  # Also returned by the ``extended`` view
-    split: int | None = None
-    splits: int | None = None
-    out_path_local: str | None = None
-    err_path_local: str | None = None
-    out_path_remote: str | None = None
-    err_path_remote: str | None = None
+    priority: Annotated[int | None, Field(description="Queue priority.")] = None
+    section: Annotated[str | None, Field(description="Job section.")] = None
+    date: Annotated[str | None, Field(description="Job date (``YYYY-MM-DD``).")] = None
+    member: Annotated[str | None, Field(description="Job member.")] = None
+    chunk: Annotated[int | None, Field(description="Chunk number.")] = None
+    split: Annotated[int | None, Field(description="Split number.")] = None
+    splits: Annotated[int | None, Field(description="Number of splits.")] = None
+    out_path_local: Annotated[
+        str | None, Field(description="Standard-output path on the local filesystem.")
+    ] = None
+    err_path_local: Annotated[
+        str | None, Field(description="Standard-error path on the local filesystem.")
+    ] = None
+    out_path_remote: Annotated[
+        str | None, Field(description="Standard-output path on the remote platform.")
+    ] = None
+    err_path_remote: Annotated[
+        str | None, Field(description="Standard-error path on the remote platform.")
+    ] = None
     # ``extended`` view: execution times of the job
-    submit: str | None = None
-    start: str | None = None
-    finish: str | None = None
+    submit: Annotated[str | None, Field(description="Submission time.")] = None
+    start: Annotated[str | None, Field(description="Start time.")] = None
+    finish: Annotated[str | None, Field(description="Finish time.")] = None
 
 
 class ExperimentJobsFilters(BaseModel):
     """Filters applied to the job list."""
 
-    job_name: str | None = None
-    status: str | None = None
-    date: str | None = None
-    member: str | None = None
-    section: str | None = None
-    chunk: int | Literal["NA"] | None = None
+    job_name: Annotated[str | None, Field(description="Job name filter.")] = None
+    status: Annotated[str | None, Field(description="Job status filter.")] = None
+    date: Annotated[str | None, Field(description="Job date filter.")] = None
+    member: Annotated[str | None, Field(description="Job member filter.")] = None
+    section: Annotated[str | None, Field(description="Job section filter.")] = None
+    chunk: Annotated[
+        int | Literal["NA"] | None, Field(description="Job chunk filter.")
+    ] = None
 
 
 class ExperimentJobsResponse(BaseModel):
-    jobs: list[ExperimentJobItem]
-    filters: ExperimentJobsFilters
-    pagination: PaginationInfo
+    jobs: Annotated[list[ExperimentJobItem], Field(description="Jobs of the page.")]
+    filters: Annotated[
+        ExperimentJobsFilters, Field(description="Filters that produced this page.")
+    ]
+    pagination: Annotated[
+        PaginationInfo, Field(description="Pagination of the result set.")
+    ]
 
 
 class ExperimentFSConfigResponse(BaseModel):
-    config: dict
+    config: Annotated[
+        dict, Field(description="Experiment configuration as a JSON object.")
+    ]
 
 
 class ExperimentRunConfigResponse(BaseModel):
-    run_id: int | None
-    config: dict
+    run_id: Annotated[int | None, Field(description="Run ID.")]
+    config: Annotated[dict, Field(description="Run configuration as a JSON object.")]
 
 
 class ExperimentWrappersResponse(BaseModel):
-    wrappers: list[BaseExperimentWrapper]
+    wrappers: Annotated[
+        list[BaseExperimentWrapper], Field(description="Wrappers of the experiment.")
+    ]
 
 
 class ExperimentEtaResponse(BaseModel):
-    eta_seconds: float | None
-    chunks_total: int | None
-    chunks_remaining: int | None
-    avg_runtime_per_chunk_seconds: float | None
+    eta_seconds: Annotated[
+        float | None, Field(description="Estimated remaining time, in seconds.")
+    ]
+    chunks_total: Annotated[int | None, Field(description="Total number of chunks.")]
+    chunks_remaining: Annotated[
+        int | None, Field(description="Number of chunks that have not finished.")
+    ]
+    avg_runtime_per_chunk_seconds: Annotated[
+        float | None, Field(description="Mean runtime of a chunk, in seconds.")
+    ]
 
 
 class PreferredUsernameResponse(BaseModel):
-    user_id: str
-    preferred_username: str
-    created: str
-    modified: str
+    user_id: Annotated[str, Field(description="User identifier.")]
+    preferred_username: Annotated[str, Field(description="Preferred username.")]
+    created: Annotated[str, Field(description="Creation time.")]
+    modified: Annotated[str, Field(description="Last modification time.")]
 
 
 class JobDetailResponse(BaseModel):
     # From pkl
-    name: str
-    status: str
-    section: str | None = None
-    date: str | None = None
-    member: str | None = None
-    chunk: int | None = None
-    split: int | None = None
-    splits: int | None = None
-    out_path_local: str | None = None
-    err_path_local: str | None = None
+    name: Annotated[str, Field(description="Job name.")]
+    status: Annotated[str, Field(description="Job status.")]
+    section: Annotated[str | None, Field(description="Job section.")] = None
+    date: Annotated[str | None, Field(description="Job date (``YYYY-MM-DD``).")] = None
+    member: Annotated[str | None, Field(description="Job member.")] = None
+    chunk: Annotated[int | None, Field(description="Chunk number.")] = None
+    split: Annotated[int | None, Field(description="Split number.")] = None
+    splits: Annotated[int | None, Field(description="Number of splits.")] = None
+    out_path_local: Annotated[
+        str | None, Field(description="Standard-output path on the local filesystem.")
+    ] = None
+    err_path_local: Annotated[
+        str | None, Field(description="Standard-error path on the local filesystem.")
+    ] = None
     # From config
-    chunk_size: int | None = None
-    chunk_unit: str | None = None
-    platform: str | None = None
+    chunk_size: Annotated[int | None, Field(description="Chunk size.")] = None
+    chunk_unit: Annotated[str | None, Field(description="Chunk size unit.")] = None
+    platform: Annotated[str | None, Field(description="Platform name.")] = None
     # From historical DB
-    remote_id: int | None = None
-    qos: str | None = None
-    workflow_commit: str | None = None
-    processors: int | None = None  # Requested ncpus
-    submit: str | None = None
-    start: str | None = None
-    finish: str | None = None
-    wallclock: str | None = None
+    remote_id: Annotated[
+        int | None, Field(description="Job identifier on the remote platform.")
+    ] = None
+    qos: Annotated[str | None, Field(description="Quality of service.")] = None
+    workflow_commit: Annotated[
+        str | None, Field(description="Commit of the workflow.")
+    ] = None
+    processors: Annotated[
+        int | None, Field(description="Requested number of CPUs.")
+    ] = None
+    submit: Annotated[str | None, Field(description="Submission time.")] = None
+    start: Annotated[str | None, Field(description="Start time.")] = None
+    finish: Annotated[str | None, Field(description="Finish time.")] = None
+    wallclock: Annotated[str | None, Field(description="Requested wallclock time.")] = (
+        None
+    )
     # Wrapper data
-    last_wrapper: str | None = None
+    last_wrapper: Annotated[
+        str | None, Field(description="Name of the last wrapper.")
+    ] = None
 
 
 class ExperimentJobsCategoryTree(
@@ -143,5 +197,12 @@ class ExperimentJobsCategoryTree(
 
 class ExperimentJobsCategoryTreeResponse(BaseModel):
     """The jobs category tree, with the counters of the jobs in each category."""
-    properties_hierarchy: list[JobCategoryProperty]
-    category_tree: ExperimentJobsCategoryTree
+
+    properties_hierarchy: Annotated[
+        list[JobCategoryProperty],
+        Field(description="Properties used to group the jobs, outermost first."),
+    ]
+    category_tree: Annotated[
+        ExperimentJobsCategoryTree,
+        Field(description="Counters nested by property, following the hierarchy."),
+    ]

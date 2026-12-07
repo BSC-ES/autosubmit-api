@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 50 500 420" role="img" aria-labelledby="apiIllustrationTitle apiIllustrationDesc">
+  <title id="apiIllustrationTitle">Autosubmit API architecture</title>
+  <desc id="apiIllustrationDesc">An isometric illustration of API clients, authentication, a server, ETA and runners exchanging requests.</desc>
+  <style>
+    .float { animation: float 5s ease-in-out infinite; }
+    .float-slow { animation: float 7s ease-in-out infinite; }
+    .pulse { animation: pulse 3.5s ease-in-out infinite; }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: .45; }
+      50% { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .float, .float-slow, .pulse { animation: none; }
+    }
+  </style>
+
+  <defs>
+    <linearGradient id="apiTopFace" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8FC0CA"/>
+      <stop offset="1" stop-color="#6AA0AC"/>
+    </linearGradient>
+    <linearGradient id="apiLeftFace" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4E8490"/>
+      <stop offset="1" stop-color="#3D6D78"/>
+    </linearGradient>
+    <linearGradient id="apiRightFace" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2E5B66"/>
+      <stop offset="1" stop-color="#244A53"/>
+    </linearGradient>
+    <filter id="apiSoftShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#12313D" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+
+  <!-- floor -->
+  <ellipse cx="250" cy="392" rx="185" ry="62" fill="#4E8490" opacity="0.10"/>
+  <ellipse cx="250" cy="392" rx="120" ry="38" fill="#12313D" opacity="0.07"/>
+
+  <!-- cloud -->
+  <g class="float-slow" fill="#FFFFFF" stroke="#B7C9CE" stroke-width="2">
+    <circle cx="196" cy="136" r="22"/>
+    <circle cx="226" cy="120" r="30"/>
+    <circle cx="263" cy="136" r="24"/>
+    <rect x="196" y="136" width="67" height="24" rx="12"/>
+  </g>
+
+  <!-- request paths -->
+  <g fill="none" stroke="#4E8490" stroke-width="2.5" stroke-dasharray="7 7" opacity="0.65" stroke-linecap="round">
+    <path d="M96 181 C120 194 146 205 170 214"/>
+    <path d="M354 148 C345 170 338 192 330 214"/>
+    <path d="M118 330 C136 316 153 305 170 294"/>
+    <path d="M362 330 C348 316 339 305 330 294"/>
+  </g>
+  <g fill="#F26B3A">
+    <circle r="4">
+      <animateMotion dur="4s" repeatCount="indefinite" path="M96 181 C120 194 146 205 170 214"/>
+    </circle>
+    <circle r="4">
+      <animateMotion dur="4s" begin="1.4s" repeatCount="indefinite" path="M96 181 C120 194 146 205 170 214"/>
+    </circle>
+    <circle r="4">
+      <animateMotion dur="5s" repeatCount="indefinite" path="M118 330 C136 316 153 305 170 294"/>
+    </circle>
+    <circle r="4" fill="#7FB2BC">
+      <animateMotion dur="5s" begin="1.8s" repeatCount="indefinite" path="M362 330 C348 316 339 305 330 294"/>
+    </circle>
+  </g>
+
+  <!-- server -->
+  <g filter="url(#apiSoftShadow)">
+    <polygon points="170,214 250,260 250,340 170,294" fill="url(#apiLeftFace)"/>
+    <polygon points="250,260 330,214 330,294 250,340" fill="url(#apiRightFace)"/>
+    <polygon points="250,168 330,214 250,260 170,214" fill="url(#apiTopFace)"/>
+    <polygon points="250,180 312,216 250,252 188,216" fill="#FFFFFF" opacity="0.10"/>
+    <text x="250" y="221" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="700" letter-spacing="1" fill="#FFFFFF" opacity="0.95">API</text>
+    <g stroke="#FFFFFF" stroke-width="2" opacity="0.28" stroke-linecap="round">
+      <line x1="180" y1="232" x2="245" y2="269"/>
+      <line x1="180" y1="250" x2="245" y2="287"/>
+      <line x1="180" y1="268" x2="245" y2="305"/>
+    </g>
+    <g stroke="#FFFFFF" stroke-width="2" opacity="0.20" stroke-linecap="round">
+      <line x1="320" y1="232" x2="255" y2="269"/>
+      <line x1="320" y1="250" x2="255" y2="287"/>
+      <line x1="320" y1="268" x2="255" y2="305"/>
+    </g>
+    <circle cx="281" cy="242" r="3.5" fill="#F26B3A"/>
+    <circle cx="294" cy="234" r="3.5" fill="#FFFFFF" opacity="0.85"/>
+    <circle cx="307" cy="226" r="3.5" fill="#FFFFFF" opacity="0.55"/>
+  </g>
+
+  <!-- JSON client card -->
+  <g class="float">
+    <polygon points="61,121 131,161 98,180 28,140" fill="#FFFFFF" stroke="#B7C9CE" stroke-width="2"/>
+    <polygon points="28,140 98,180 98,200 28,160" fill="#F4F7F8" stroke="#B7C9CE" stroke-width="2"/>
+    <polygon points="98,180 131,161 131,181 98,200" fill="#E8EEF0" stroke="#B7C9CE" stroke-width="2"/>
+    <text x="79" y="166" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="26" font-weight="700" fill="#4E8490">{ }</text>
+  </g>
+
+  <!-- authentication shield -->
+  <g class="float-slow" style="animation-delay: 0.8s">
+    <ellipse cx="390" cy="176" rx="38" ry="10" fill="#12313D" opacity="0.10"/>
+    <path d="M390 78 L425 90 L425 124 C425 150 407 166 390 174 C373 166 355 150 355 124 L355 90 Z" fill="#4E8490" stroke="#2E5B66" stroke-width="3"/>
+    <path d="M374 126 l11 11 l22 -25" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- ETA clock -->
+  <g class="float" style="animation-delay: 1.2s">
+    <ellipse cx="88" cy="373" rx="34" ry="9" fill="#12313D" opacity="0.10"/>
+    <circle cx="88" cy="337" r="34" fill="#FFFFFF" stroke="#4E8490" stroke-width="3"/>
+    <circle cx="88" cy="337" r="4" fill="#F26B3A"/>
+    <path d="M88 337 L88 317 M88 337 L103 345" fill="none" stroke="#2E5B66" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <!-- runner play node -->
+  <g class="float-slow" style="animation-delay: 1.6s">
+    <ellipse cx="408" cy="373" rx="34" ry="9" fill="#12313D" opacity="0.10"/>
+    <circle cx="408" cy="337" r="34" fill="#FFFFFF" stroke="#F26B3A" stroke-width="3"/>
+    <path d="M398 320 L428 337 L398 354 Z" fill="#F26B3A"/>
+  </g>
+
+  <!-- accents -->
+  <g fill="#F26B3A">
+    <circle cx="126" cy="90" r="4" class="pulse"/>
+    <circle cx="438" cy="214" r="3" class="pulse" style="animation-delay: 1s"/>
+  </g>
+  <g fill="#7FB2BC">
+    <circle cx="56" cy="250" r="3" class="pulse" style="animation-delay: 0.5s"/>
+    <circle cx="438" cy="270" r="4" class="pulse" style="animation-delay: 1.5s"/>
+  </g>
+</svg>

@@ -1,7 +1,7 @@
 from typing import Annotated, List, Optional, Union
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from autosubmit_api.auth import auth_token_dependency
 from autosubmit_api.logger import logger
@@ -20,16 +20,30 @@ router = APIRouter()
 
 
 class GetRunnerExtraParamsBody(BaseModel):
-    ssh_host: Optional[str] = None
-    ssh_user: Optional[str] = None
-    ssh_port: Optional[int] = 22
+    ssh_host: Annotated[
+        Optional[str], Field(description="SSH host used to reach the remote platform.")
+    ] = None
+    ssh_user: Annotated[
+        Optional[str], Field(description="SSH user used to reach the remote platform.")
+    ] = None
+    ssh_port: Annotated[
+        Optional[int], Field(description="SSH port used to reach the remote platform.")
+    ] = 22
 
 
 class GetRunnerBody(BaseModel):
-    runner: RunnerType
-    module_loader: ModuleLoaderType
-    modules: Union[str, List[str], None] = None
-    runner_extra_params: Optional[GetRunnerExtraParamsBody] = None
+    runner: Annotated[RunnerType, Field(description="Runner type.")]
+    module_loader: Annotated[
+        ModuleLoaderType, Field(description="Module loader used by the runner.")
+    ]
+    modules: Annotated[
+        Union[str, List[str], None],
+        Field(description="Environment modules loaded before running."),
+    ] = None
+    runner_extra_params: Annotated[
+        Optional[GetRunnerExtraParamsBody],
+        Field(description="Extra parameters used to reach the remote platform."),
+    ] = None
 
 
 @router.get("/runner-detail", name="Get runner detail")
@@ -38,9 +52,7 @@ async def get_runner_detail(
     body: Annotated[GetRunnerExtraParamsBody | None, Body()] = None,
     user_id: Optional[str] = Depends(auth_token_dependency()),
 ):
-    """
-    Get the details of the runner for a given experiment ID.
-    """
+    """Get the details of the runner for a given experiment ID."""
     # Check if the runner and module loader are enabled
     if not check_runner_permissions(
         query_params.runner.value,
@@ -81,9 +93,7 @@ async def run_experiment(
     body: GetRunnerBody,
     user_id: Optional[str] = Depends(auth_token_dependency()),
 ):
-    """
-    Run an experiment with the specified ID and module.
-    """
+    """Run an experiment with the specified ID and module."""
     # Check if the runner and module loader are enabled
     if not check_runner_permissions(
         body.runner.value,
@@ -128,9 +138,7 @@ async def run_experiment(
 async def stop_experiment(
     expid: str, user_id: Optional[str] = Depends(auth_token_dependency())
 ):
-    """
-    Stop an experiment with the specified ID and module.
-    """
+    """Stop an experiment with the specified ID and module."""
     try:
         runner = get_runner_from_expid(expid)
         await runner.stop(expid)
@@ -149,9 +157,7 @@ async def stop_experiment(
 async def get_experiment_runner_status(
     expid: str, user_id: Optional[str] = Depends(auth_token_dependency())
 ):
-    """
-    Get the status of the runner for a given experiment ID.
-    """
+    """Get the status of the runner for a given experiment ID."""
     try:
         runner_repo = create_runner_processes_repository()
 
@@ -178,9 +184,15 @@ async def get_experiment_runner_status(
 
 
 class CreateJobListBody(GetRunnerBody):
-    check_wrapper: Optional[bool] = None
-    update_version: Optional[bool] = None
-    force: Optional[bool] = None
+    check_wrapper: Annotated[
+        bool, Field(description="Check the wrapper status as well.")
+    ] = False
+    update_version: Annotated[
+        bool, Field(description="Update the experiment version.")
+    ] = False
+    force: Annotated[
+        bool, Field(description="Recreate the job list even if it exists.")
+    ] = False
 
 
 @router.post("/experiments/{expid}/create-job-list", name="Create job list")
@@ -189,9 +201,7 @@ async def create_job_list(
     body: CreateJobListBody,
     user_id: Optional[str] = Depends(auth_token_dependency()),
 ):
-    """
-    Create a job list for the given experiment ID using the specified runner and module loader.
-    """
+    """Create a job list for the given experiment ID using the specified runner and module loader."""
     # Check if the runner and module loader are enabled
     if not check_runner_permissions(
         body.runner.value,
@@ -229,15 +239,27 @@ async def create_job_list(
 
 
 class CreateExperimentBody(GetRunnerBody):
-    description: str
-    git_repo: Optional[str] = None
-    git_branch: Optional[str] = None
-    minimal: bool = False
-    config_path: Optional[str] = None
-    hpc: Optional[str] = None
-    use_local_minimal: bool = False
-    operational: bool = False
-    testcase: bool = False
+    description: Annotated[str, Field(description="Experiment description.")]
+    git_repo: Annotated[
+        Optional[str], Field(description="Git repository of the experiment.")
+    ] = None
+    git_branch: Annotated[
+        Optional[str], Field(description="Git branch of the experiment.")
+    ] = None
+    minimal: Annotated[bool, Field(description="Create a minimal experiment.")] = False
+    config_path: Annotated[
+        Optional[str], Field(description="Path to the experiment configuration.")
+    ] = None
+    hpc: Annotated[Optional[str], Field(description="HPC platform.")] = None
+    use_local_minimal: Annotated[
+        bool, Field(description="Use the local minimal configuration.")
+    ] = False
+    operational: Annotated[
+        bool, Field(description="Create an operational experiment.")
+    ] = False
+    testcase: Annotated[bool, Field(description="Create a test-case experiment.")] = (
+        False
+    )
 
 
 @router.post("/runner-create-experiment", name="Create experiment")
@@ -245,9 +267,7 @@ async def create_experiment(
     body: CreateExperimentBody,
     user_id: Optional[str] = Depends(auth_token_dependency()),
 ):
-    """
-    Create an Autosubmit experiment with the specified parameters.
-    """
+    """Create an Autosubmit experiment with the specified parameters."""
     # Check if the runner and module loader are enabled
     if not check_runner_permissions(
         body.runner.value,
@@ -294,15 +314,30 @@ async def create_experiment(
 
 
 class SetJobStatusBody(GetRunnerBody):
-    job_names_list: Optional[list[str]] = None
-    final_status: Optional[str] = None
-    filter_chunks: Optional[str] = None
-    filter_status: Optional[str] = None
-    filter_type: Optional[str] = None
-    filter_type_chunk: Optional[str] = None
-    filter_type_chunk_split: Optional[str] = None
-    check_wrapper: bool = False
-    update_version: bool = False
+    job_names_list: Annotated[
+        Optional[list[str]],
+        Field(description="Jobs whose status is set. Omit to use the filters."),
+    ] = None
+    final_status: Annotated[
+        Optional[str], Field(description="Status assigned to the selected jobs.")
+    ] = None
+    filter_chunks: Annotated[Optional[str], Field(description="Chunk filter.")] = None
+    filter_status: Annotated[
+        Optional[str], Field(description="Current-status filter.")
+    ] = None
+    filter_type: Annotated[Optional[str], Field(description="Job type filter.")] = None
+    filter_type_chunk: Annotated[
+        Optional[str], Field(description="Chunk type filter.")
+    ] = None
+    filter_type_chunk_split: Annotated[
+        Optional[str], Field(description="Split type filter.")
+    ] = None
+    check_wrapper: Annotated[
+        bool, Field(description="Check the wrapper status as well.")
+    ] = False
+    update_version: Annotated[
+        bool, Field(description="Update the experiment version after the change.")
+    ] = False
 
 
 @router.post("/experiments/{expid}/set-job-status", name="Set job status")
@@ -311,9 +346,7 @@ async def set_job_status(
     body: SetJobStatusBody,
     user_id: Optional[str] = Depends(auth_token_dependency()),
 ):
-    """
-    Set the status of a job for the given experiment ID using the specified runner and module loader.
-    """
+    """Set the status of a job for the given experiment ID using the specified runner and module loader."""
     # Check if the runner and module loader are enabled
     if not check_runner_permissions(
         body.runner.value,
