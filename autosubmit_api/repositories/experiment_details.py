@@ -22,26 +22,19 @@ class ExperimentDetailsModel(BaseModel):
 class ExperimentDetailsRepository(ABC):
     @abstractmethod
     def get_all(self) -> List[ExperimentDetailsModel]:
-        """
-        Select all rows from the details table.
-        """
+        """Select all rows from the details table."""
 
     @abstractmethod
     def insert_many(self, values: List[Dict[str, Any]]) -> int:
-        """
-        Insert many rows into the details table.
-        """
+        """Insert many rows into the details table."""
 
     @abstractmethod
     def delete_all(self) -> int:
-        """
-        Clear the details table.
-        """
+        """Clear the details table."""
 
     @abstractmethod
     def get_by_exp_id(self, exp_id: int) -> ExperimentDetailsModel:
-        """
-        Get the experiment details by exp_id
+        """Get the experiment details by exp_id.
 
         :param exp_id: The numerical experiment id
         :return experiment: The experiment details
@@ -50,8 +43,7 @@ class ExperimentDetailsRepository(ABC):
 
     @abstractmethod
     def upsert_many_details(self, details: list[ExperimentDetailsModel]) -> int:
-        """
-        Upsert the details of many experiments in a single transaction
+        """Upsert the details of many experiments in a single transaction.
 
         :param details: The experiment details to upsert
         :return: The number of rows affected

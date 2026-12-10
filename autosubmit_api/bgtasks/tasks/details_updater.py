@@ -19,10 +19,7 @@ class PopulateDetailsDB(BackgroundTaskTemplate):
 
     @classmethod
     def procedure(cls):
-        """
-        Procedure to populate the details table
-        """
-
+        """Procedure to populate the details table."""
         # Get experiments
         experiments = cls._get_experiments()
         if not experiments:
@@ -57,9 +54,7 @@ class PopulateDetailsDB(BackgroundTaskTemplate):
 
     @classmethod
     def _get_experiments(cls) -> list[ExperimentModel]:
-        """
-        Get the experiments list
-        """
+        """Get the experiments list."""
         experiment_repository = create_experiment_repository()
         return experiment_repository.get_all()
 
@@ -67,9 +62,7 @@ class PopulateDetailsDB(BackgroundTaskTemplate):
     def _build_details_data_from_experiment(
         cls, exp_id: int, expid: str
     ) -> ExperimentDetailsModel:
-        """
-        Build the details data from the experiment
-        """
+        """Build the details data from the experiment."""
         autosubmit_config = ConfigurationFacadeDirector(
             AutosubmitConfigurationFacadeBuilder(expid)
         ).build_autosubmit_configuration_facade()
