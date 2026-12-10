@@ -5,10 +5,7 @@ from autosubmit_api.workers.business import process_graph_drawings
 
 
 class BackgroundTaskTemplate(ABC):
-    """Interface to define Background Tasks.
-    
-    Do not override the run method.
-    """
+    """Interface to define Background Tasks. Do not override the run method."""
 
     logger = logger
 

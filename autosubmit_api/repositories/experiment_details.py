@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List
+from typing import Any
 
 from pydantic import BaseModel
 from sqlalchemy import Engine, Table, create_engine
@@ -21,11 +21,11 @@ class ExperimentDetailsModel(BaseModel):
 
 class ExperimentDetailsRepository(ABC):
     @abstractmethod
-    def get_all(self) -> List[ExperimentDetailsModel]:
+    def get_all(self) -> list[ExperimentDetailsModel]:
         """Select all rows from the details table."""
 
     @abstractmethod
-    def insert_many(self, values: List[Dict[str, Any]]) -> int:
+    def insert_many(self, values: list[dict[str, Any]]) -> int:
         """Insert many rows into the details table."""
 
     @abstractmethod
@@ -59,7 +59,7 @@ class ExperimentDetailsSQLRepository(ExperimentDetailsRepository):
             conn.execute(CreateTable(self.table, if_not_exists=True))
             conn.commit()
 
-    def get_all(self) -> List[ExperimentDetailsModel]:
+    def get_all(self) -> list[ExperimentDetailsModel]:
         with self.engine.connect() as conn:
             statement = self.table.select()
             result = conn.execute(statement).all()
@@ -75,7 +75,7 @@ class ExperimentDetailsSQLRepository(ExperimentDetailsRepository):
             for row in result
         ]
 
-    def insert_many(self, values: List[Dict[str, Any]]) -> int:
+    def insert_many(self, values: list[dict[str, Any]]) -> int:
         with self.engine.connect() as conn:
             statement = self.table.insert()
             result = conn.execute(statement, values)
@@ -104,7 +104,7 @@ class ExperimentDetailsSQLRepository(ExperimentDetailsRepository):
             hpc=result.hpc,
         )
 
-    def upsert_many_details(self, details):
+    def upsert_many_details(self, details: list[ExperimentDetailsModel]) -> int:
         rowcount = 0
         with self.engine.begin() as conn:
             for detail in details:
