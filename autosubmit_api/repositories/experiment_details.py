@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List
+from typing import Any
 
 from pydantic import BaseModel
 from sqlalchemy import Engine, Table, create_engine
@@ -21,27 +21,20 @@ class ExperimentDetailsModel(BaseModel):
 
 class ExperimentDetailsRepository(ABC):
     @abstractmethod
-    def get_all(self) -> List[ExperimentDetailsModel]:
-        """
-        Select all rows from the details table.
-        """
+    def get_all(self) -> list[ExperimentDetailsModel]:
+        """Select all rows from the details table."""
 
     @abstractmethod
-    def insert_many(self, values: List[Dict[str, Any]]) -> int:
-        """
-        Insert many rows into the details table.
-        """
+    def insert_many(self, values: list[dict[str, Any]]) -> int:
+        """Insert many rows into the details table."""
 
     @abstractmethod
     def delete_all(self) -> int:
-        """
-        Clear the details table.
-        """
+        """Clear the details table."""
 
     @abstractmethod
     def get_by_exp_id(self, exp_id: int) -> ExperimentDetailsModel:
-        """
-        Get the experiment details by exp_id
+        """Get the experiment details by exp_id.
 
         :param exp_id: The numerical experiment id
         :return experiment: The experiment details
@@ -49,18 +42,13 @@ class ExperimentDetailsRepository(ABC):
         """
 
     @abstractmethod
-    def upsert_details(
-        self, exp_id: int, user: str, created: str, model: str, branch: str, hpc: str
-    ) -> int:
-        """
-        Upsert the experiment details
+    def upsert_many_details(self, details: list[ExperimentDetailsModel]) -> int:
+        """Upsert the details of many experiments in a single transaction.
 
-        :param exp_id: The numerical experiment id
-        :param user: The user who created the experiment
-        :param created: The creation date of the experiment
-        :param model: The model used in the experiment
-        :param branch: The branch of the model
-        :param hpc: The HPC used in the experiment
+        ``created`` is only written when the experiment row is inserted. It is
+        never updated.
+
+        :param details: The experiment details to upsert
         :return: The number of rows affected
         """
 
@@ -74,7 +62,7 @@ class ExperimentDetailsSQLRepository(ExperimentDetailsRepository):
             conn.execute(CreateTable(self.table, if_not_exists=True))
             conn.commit()
 
-    def get_all(self) -> List[ExperimentDetailsModel]:
+    def get_all(self) -> list[ExperimentDetailsModel]:
         with self.engine.connect() as conn:
             statement = self.table.select()
             result = conn.execute(statement).all()
@@ -90,7 +78,7 @@ class ExperimentDetailsSQLRepository(ExperimentDetailsRepository):
             for row in result
         ]
 
-    def insert_many(self, values: List[Dict[str, Any]]) -> int:
+    def insert_many(self, values: list[dict[str, Any]]) -> int:
         with self.engine.connect() as conn:
             statement = self.table.insert()
             result = conn.execute(statement, values)
@@ -119,26 +107,26 @@ class ExperimentDetailsSQLRepository(ExperimentDetailsRepository):
             hpc=result.hpc,
         )
 
-    def upsert_details(self, exp_id, user, created, model, branch, hpc):
-        values = {
-            "exp_id": exp_id,
-            "user": user,
-            "created": created,
-            "model": model,
-            "branch": branch,
-            "hpc": hpc,
-        }
-        with self.engine.connect() as conn:
-            try:
+    def upsert_many_details(self, details: list[ExperimentDetailsModel]) -> int:
+        rowcount = 0
+        with self.engine.begin() as conn:
+            for detail in details:
+                values = detail.model_dump()
+                # ``created`` is set only on insert
+                set_ = {
+                    key: value
+                    for key, value in values.items()
+                    if key not in ("exp_id", "created")
+                }
                 # keep ``execute_upsert`` call as ``details`` table has a primary
                 # key on ``exp_id`` in the hubs
-                rowcount = execute_upsert(
-                    conn, self.table, values, index_elements=["exp_id"]
+                rowcount += execute_upsert(
+                    conn,
+                    self.table,
+                    values,
+                    index_elements=["exp_id"],
+                    set_=set_,
                 )
-                conn.commit()
-            except Exception as exc:
-                conn.rollback()
-                raise exc
         return rowcount
 
 

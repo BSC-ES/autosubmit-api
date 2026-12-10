@@ -5,18 +5,13 @@ from autosubmit_api.workers.business import process_graph_drawings
 
 
 class BackgroundTaskTemplate(ABC):
-    """
-    Interface to define Background Tasks.
-    Do not override the run method.
-    """
+    """Interface to define Background Tasks. Do not override the run method."""
 
     logger = logger
 
     @classmethod
     def run(cls):
-        """
-        Not blocking exceptions
-        """
+        """Not blocking exceptions."""
         try:
             cls.procedure()
         except Exception as exc:
@@ -30,7 +25,7 @@ class BackgroundTaskTemplate(ABC):
 
     @property
     @abstractmethod
-    def id(self) -> dict:
+    def id(self) -> str:
         raise NotImplementedError
 
     @property
@@ -45,7 +40,5 @@ class PopulateGraph(BackgroundTaskTemplate):
 
     @classmethod
     def procedure(cls):
-        """
-        Process coordinates of nodes in a graph drawing and saves them.
-        """
+        """Process coordinates of nodes in a graph drawing and saves them."""
         process_graph_drawings.process_active_graphs()
