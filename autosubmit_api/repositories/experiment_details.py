@@ -45,6 +45,9 @@ class ExperimentDetailsRepository(ABC):
     def upsert_many_details(self, details: list[ExperimentDetailsModel]) -> int:
         """Upsert the details of many experiments in a single transaction.
 
+        ``created`` is only written when the experiment row is inserted. It is
+        never updated.
+
         :param details: The experiment details to upsert
         :return: The number of rows affected
         """
@@ -108,10 +111,21 @@ class ExperimentDetailsSQLRepository(ExperimentDetailsRepository):
         rowcount = 0
         with self.engine.begin() as conn:
             for detail in details:
+                values = detail.model_dump()
+                # ``created`` is set only on insert
+                set_ = {
+                    key: value
+                    for key, value in values.items()
+                    if key not in ("exp_id", "created")
+                }
                 # keep ``execute_upsert`` call as ``details`` table has a primary
                 # key on ``exp_id`` in the hubs
                 rowcount += execute_upsert(
-                    conn, self.table, detail.model_dump(), index_elements=["exp_id"]
+                    conn,
+                    self.table,
+                    values,
+                    index_elements=["exp_id"],
+                    set_=set_,
                 )
         return rowcount
 

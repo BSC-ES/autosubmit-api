@@ -44,7 +44,13 @@ class PopulateDetailsDB(BackgroundTaskTemplate):
                     f"[{cls.id}] Error while processing experiment {experiment.name}: {exc}"
                 )
                 continue
-            if stored_details.get(experiment.id) != detail:
+            stored = stored_details.get(experiment.id)
+            if stored is None or (
+                stored.user != detail.user
+                or stored.model != detail.model
+                or stored.branch != detail.branch
+                or stored.hpc != detail.hpc
+            ):
                 changed_details.append(detail)
 
         if not changed_details:
