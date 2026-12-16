@@ -1,13 +1,23 @@
 import os
 import re
+from collections.abc import Generator
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from http import HTTPStatus
 
-from sqlalchemy import Connection, Engine, Table, create_engine, insert, select, text
+from sqlalchemy import (
+    Connection,
+    Engine,
+    Table,
+    create_engine,
+    insert,
+    select,
+    text,
+    event,
+)
 from sqlalchemy.schema import CreateSchema, CreateTable
 
 from autosubmit_api.database import tables
-
 
 def dummy_response(*args, **kwargs):
     return "Hello World!", HTTPStatus.OK
@@ -21,9 +31,7 @@ def custom_return_value(value=None):
 
 
 def get_schema_names(conn: Connection) -> list[str]:
-    """
-    Get all schema names that are not from the system
-    """
+    """Get all schema names that are not from the system."""
     results = conn.execute(
         text(
             "SELECT schema_name FROM information_schema.schemata WHERE schema_name NOT LIKE 'pg_%' AND schema_name != 'information_schema'"
@@ -33,9 +41,7 @@ def get_schema_names(conn: Connection) -> list[str]:
 
 
 def setup_pg_db(conn: Connection):
-    """
-    Resets database by dropping all schemas except the system ones and restoring the public schema
-    """
+    """Resets database by dropping all schemas except the system ones and restoring the public schema."""
     # Get all schema names that are not from the system
     schema_names = get_schema_names(conn)
 
@@ -56,9 +62,7 @@ def _copy_table_data(
     table: Table,
     schema_required=True,
 ):
-    """
-    Helper function to copy table data from SQLite to Postgres.
-    """
+    """Helper function to copy table data from SQLite to Postgres."""
     # Change schema if needed
     target_table = (
         tables.table_change_schema(expid, table) if expid and schema_required else table
@@ -171,9 +175,7 @@ def copy_user_metrics_db(filepath: str, engine: Engine):
 
 
 def copy_pkls(filepaths: list[str], engine: Engine):
-    """
-    Copy all the .pkl files to the test database
-    """
+    """Copy all the .pkl files to the test database."""
     with engine.connect() as conn:
         # Create the table if it doesn't exist
         conn.execute(
@@ -230,4 +232,18 @@ def copy_job_list_db(filepath: str, engine: Engine):
             )
             conn.rollback()
         conn.commit()
-        
+
+
+@contextmanager
+def track_engine_commits() -> Generator[list[Connection], None, None]:
+    """Track commits by any engine created while active."""
+    commits: list[Connection] = []
+
+    def on_commit(conn: Connection) -> None:
+        commits.append(conn)
+
+    event.listen(Engine, "commit", on_commit)
+    try:
+        yield commits
+    finally:
+        event.remove(Engine, "commit", on_commit)

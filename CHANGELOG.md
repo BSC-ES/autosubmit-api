@@ -15,6 +15,7 @@
 * Migrated `setup.py`, `pytest.ini`, `ruff.toml` and `.coveragerc` to `pyproject.toml` to allow Dependabot to discover outdated dependencies - Issue #350 by @ntorqulu
 * `/v3/login` answers 401 instead of 500 when the CAS ticket verification response is not valid XML - Issue #383 by @DavidAmsellem
 * `/v4/auth/cas/v2/login` returns 401 instead of 500 when the CAS server's ticket validation response is not a valid CAS document - Issue #383 by @DavidAmsellem
+* The details background task only writes the experiment details that are missing or have changed, all in a single transaction per run, instead of opening a database engine and a transaction per experiment - Issue #364 by @DavidAmsellem & @ntorqulu
 
 ### Maintenance
 
