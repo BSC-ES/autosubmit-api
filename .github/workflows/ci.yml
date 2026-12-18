@@ -92,9 +92,9 @@ jobs:
         run: |
           RANGE="${{ steps.range.outputs.range }}"
           if [ -n "$RANGE" ]; then
-            git diff -z --name-only --diff-filter=ACMRT "$RANGE" -- 'autosubmit_api/*.py' 'autosubmit_api/**/*.py' > changed.txt
+            git diff -z --name-only --diff-filter=ACMRT "$RANGE" -- 'autosubmit_api/*.py' 'autosubmit_api/**/*.py' 'docs/*.py' 'docs/**/*.py' > changed.txt
           else
-            git ls-files -z -- 'autosubmit_api/*.py' 'autosubmit_api/**/*.py' > changed.txt
+            git ls-files -z -- 'autosubmit_api/*.py' 'autosubmit_api/**/*.py' 'docs/*.py' 'docs/**/*.py' > changed.txt
           fi
 
           if [ -s changed.txt ]; then
@@ -102,6 +102,32 @@ jobs:
           else
             echo "No Python files to type-check."
           fi
+
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .[docs]
+
+      # The OpenAPI specification is generated from the app, so there is no committed
+      # copy that can go stale. It must exist before Sphinx reads it.
+      - name: Generate the OpenAPI specification
+        run: python docs/scripts/export_openapi.py
+
+      - name: Build documentation
+        run: sphinx-build -W --keep-going -b html docs/source docs/_build
 
   test:
     runs-on: ubuntu-latest

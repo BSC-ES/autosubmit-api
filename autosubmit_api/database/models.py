@@ -1,14 +1,16 @@
 import datetime
-from typing import Any, Optional
-from pydantic import BaseModel
+from typing import Annotated, Any, Optional
+from pydantic import BaseModel, Field
 from autosubmit_api.common import utils as common_utils
 
 
 class BaseExperimentModel(BaseModel):
-    id: int
-    name: str
-    description: str
-    autosubmit_version: Optional[str] = None
+    id: Annotated[int, Field(description="Numerical experiment ID.")]
+    name: Annotated[str, Field(description="Expid of the experiment.")]
+    description: Annotated[str, Field(description="Experiment description.")]
+    autosubmit_version: Annotated[
+        Optional[str], Field(description="Autosubmit version used by the experiment.")
+    ] = None
 
 
 class ExperimentModel(BaseExperimentModel):

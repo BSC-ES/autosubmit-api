@@ -1,70 +1,73 @@
 :html_theme.sidebar_secondary.remove:
 
-##############
 Autosubmit API
-##############
-
-
-.. raw:: html
-
-   <div>
-      <div class="row gap-4 mb-4 wrap gap-1">
-         <div class="col" style="min-width: min(400px, 100%)"> 
-         The <b>Autosubmit API</b> is an open-source Python web application that aims to monitor, analyze, and control workflows created and managed with the Autosubmit workflow manager
-         </div>
-         <div class="col d-flex flex-column justify-content-center p-1 bg-black text-white shadow" style="min-width: min(400px, 100%)">
-               <div class="px-2 py-1 font-monospace">$ pip install autosubmit_api</div>
-               <div class="px-2 py-1 font-monospace">$ autosubmit_api start</div>
-         </div>
-      </div>
-   </div>
-
+==============
 
 .. toctree::
-   :maxdepth: 2
+   :caption: Getting Started
+   :maxdepth: 1
+   :hidden:
 
-   /installation/index
-   /configuration/index
-   /usage/index
-   /api
+   /getting-started/index
+
+.. toctree::
+   :caption: API Reference
+   :maxdepth: 1
+   :hidden:
+
+   /api/index
+
+.. toctree::
+   :caption: Guides
+   :maxdepth: 1
+   :hidden:
+
    /guides/index
-
-
 
 .. raw:: html
 
-   <div class="mt-4">
-      <h4 class="text-center mb-4">More about Autosubmit ecosystem</h4>
-      <div class="row gap-4 mb-4 wrap gap-1">
-         <div class="col pt-3 border rounded" style="min-width: 20rem;">
-             <a class="fs-4 fw-semibold" href="https://autosubmit.readthedocs.io/" target="_blank" rel="noreferrer" rel="noopener">
-               Autosubmit workflow manager
-             </a>
-             <p class="mt-2">An open source Python experiment and workflow manager used to manage complex workflows on Cloud and HPC platforms</p>
+   <div class="row gap-4 mb-4 align-items-center">
+      <div class="col d-flex flex-column justify-content-center" style="min-width: 16rem;">
+         <img src="_static/img/Logo_full.svg" class="dark-light" alt="Autosubmit API" style="width: 100%; height: auto; margin-bottom: 1rem;"/>
+         <p class="fs-5">
+            An open-source Python <strong>REST API</strong> that monitors, analyzes and
+            controls workflows managed by
+            <a href="https://autosubmit.readthedocs.io/">Autosubmit</a>.
+            It exposes experiments, jobs, runs and runners over HTTP.
+         </p>
+         <div class="px-2 py-1 bg-black text-white font-monospace" style="max-width: 26rem;">$ pip install autosubmit-api</div>
+         <div class="mt-3 d-flex gap-2 flex-wrap">
+            <a class="btn text-white rounded-pill px-3" style="background-color:#4E8490;" href="getting-started/index.html">Getting started</a>
+            <a class="btn text-white rounded-pill px-3" style="background-color:#4E8490;" href="api/index.html">API Reference</a>
+            <a class="btn btn-outline-secondary rounded-pill px-3" href="guides/index.html">Guides</a>
          </div>
-         <div class="col pt-3 border rounded" style="min-width: 20rem;">
-             <a class="fs-4 fw-semibold" href="https://autosubmit-gui.readthedocs.io/" target="_blank" rel="noreferrer" rel="noopener">
-               Autosubmit GUI
-             </a>
-             <p class="mt-2">Graphical User Interface that aims to provide users with simplified information from the workflow execution of scientific experiments managed by Autosubmit</p>
-         </div>
+      </div>
+      <div class="col" style="min-width: 16rem;">
+         <img src="_static/img/api-isometric.svg" class="dark-light" alt="Isometric diagram of API clients, authentication, an API server, ETA and runners exchanging requests." style="width: 100%; height: auto;"/>
       </div>
    </div>
 
 
-.. For more information about the **Autosubmit workflow manager**, please visit the `Autosubmit documentation <https://autosubmit.readthedocs.io/en/latest/>`_.
+Contact and support
+-------------------
 
+.. grid:: 1 2 3 3
+   :gutter: 3
 
-Contact Us
-==========
+   .. grid-item-card:: :octicon:`repo;1.1em` Source code
+      :link: https://github.com/BSC-ES/autosubmit-api
+      :class-card: sd-shadow-sm sd-card-hover
 
-.. list-table::
-  :widths: 20 80
-  :header-rows: 0
-  :stub-columns: 1
+      Browse the code, read the changelog, or open a pull request.
 
-  * - GitHub
-    - https://github.com/BSC-ES/autosubmit-api
-  * - Email
-    - support-autosubmit@bsc.es
+   .. grid-item-card:: :octicon:`bug;1.1em` Report a problem
+      :link: https://github.com/BSC-ES/autosubmit-api/issues
+      :class-card: sd-shadow-sm sd-card-hover
 
+      Found a bug or want to request a feature? Open an issue on the tracker.
+
+   .. grid-item-card:: :octicon:`mail;1.1em` Ask the team
+      :link: mailto:support-autosubmit@bsc.es
+      :class-card: sd-shadow-sm sd-card-hover
+
+      Questions about running the API at your centre, or anything these docs do not answer.

@@ -1,0 +1,123 @@
+.bd-sidebar-primary::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.bd-sidebar-primary::-webkit-scrollbar-track {
+  background-color: transparent;
+  margin-top: 1px;
+  margin-bottom: 1px;
+}
+
+.bd-sidebar-primary::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background-color: rgb(163 163 163);
+}
+
+.bd-sidebar-primary::-webkit-scrollbar-corner {
+  background-color: transparent;
+}
+
+/* The landing page uses its logo as the visual title. Keep the h1 for the page title,
+   accessibility and PDF output, but hide it in the rendered page. */
+#autosubmit-api > h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Use the available width with consistent side padding, like the Autosubmit docs. */
+.bd-main .bd-content .bd-article-container {
+  max-width: 100%;
+  margin-inline: 0 auto;
+  min-width: 0;
+  padding: 0;
+}
+
+.bd-main .bd-content .bd-article {
+  max-width: 100%;
+  min-width: 0;
+  padding: 1rem;
+}
+
+.bd-main .bd-content {
+  padding-inline: 1rem;
+}
+
+.bd-container > .bd-container__inner.bd-page-width {
+  padding-top: 0;
+  padding-inline: 0;
+  margin-top: 0;
+}
+
+#pst-primary-sidebar {
+  width: 15rem;
+  min-width: 15rem;
+  max-width: 15rem;
+  flex: 0 0 15rem;
+}
+
+/* "Ask about this section" action bar */
+.page-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.75rem;
+}
+
+.page-actions .pa-btn {
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--pst-color-border);
+  border-radius: 9999px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.page-actions .pa-btn i,
+.page-actions .pa-btn svg {
+  margin-right: 0.35rem;
+}
+
+.page-actions .pa-btn:hover {
+  border-color: var(--pst-color-primary);
+  color: var(--pst-color-primary);
+}
+
+.page-actions summary::-webkit-details-marker {
+  display: none;
+}
+
+.page-actions .pa-ask {
+  position: relative;
+}
+
+.page-actions .pa-menu {
+  position: absolute;
+  right: 0;
+  z-index: 10;
+  margin-top: 0.35rem;
+  min-width: 9rem;
+  padding: 0.25rem;
+  background: var(--pst-color-background);
+  border: 1px solid var(--pst-color-border);
+  border-radius: 0.375rem;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 15%);
+}
+
+.page-actions .pa-menu a {
+  display: block;
+  padding: 0.3rem 0.75rem;
+  border-radius: 0.3rem;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.page-actions .pa-menu a:hover {
+  background: var(--pst-color-surface);
+}

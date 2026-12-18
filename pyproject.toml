@@ -60,6 +60,9 @@ docs = [
     "sphinx==8.*",
     "pydata-sphinx-theme==0.16.*",
     "sphinx-autobuild==2024.10.*",
+    "sphinxcontrib-openapi>=0.10",
+    "sphinx-design>=0.6",
+    "sphinx-copybutton>=0.5",
 ]
 
 all = [

@@ -20,9 +20,7 @@ class RunnerProcessStatus(str, Enum):
 
 # Runner Exceptions
 class RunnerAlreadyRunningError(Exception):
-    """
-    Exception raised when a runner is already running.
-    """
+    """Exception raised when a runner is already running."""
 
     def __init__(self, expid: str):
         super().__init__(f"Runner for experiment {expid} is already running.")
@@ -30,29 +28,23 @@ class RunnerAlreadyRunningError(Exception):
 
 
 class Runner(ABC):
-    """
-    Base class for runners
-    """
+    """Base class for runners."""
 
     @property
     @abstractmethod
     def runner_type(self) -> RunnerType:
-        """
-        The type of the runner.
-        """
+        """The type of the runner."""
 
     @abstractmethod
     async def version(self) -> str:
-        """
-        Get the version of the Autosubmit module.
+        """Get the version of the Autosubmit module.
 
         :return: The version of the Autosubmit module.
         """
 
     @abstractmethod
     async def run(self, expid: str) -> RunnerProcessesDataModel:
-        """
-        Run an Autosubmit experiment.
+        """Run an Autosubmit experiment.
 
         :param expid: The experiment ID to run.
         :raise RunnerAlreadyRunningError: If the runner is already running.
@@ -60,19 +52,27 @@ class Runner(ABC):
 
     @abstractmethod
     async def stop(self, expid: str, force: bool = False):
-        """
-        Stop an Autosubmit experiment.
+        """Stop an Autosubmit experiment.
 
         :param expid: The experiment ID to stop.
         :param force: Whether to force stop the experiment.
         """
 
     @abstractmethod
-    async def create_job_list(self, expid: str):
-        """
-        Create a job list for the given expid using `autosubmit create` command.
+    async def create_job_list(
+        self,
+        expid: str,
+        check_wrapper: bool = False,
+        update_version: bool = False,
+        force: bool = False,
+    ) -> str:
+        """Create a job list for the given expid using `autosubmit create` command.
 
         :param expid: The expid of the experiment to create a job list for.
+        :param check_wrapper: If True, check the wrapper script.
+        :param update_version: If True, update the Autosubmit version.
+        :param force: If True, force job list creation.
+        :return: The output of the command.
         """
 
     @abstractmethod
@@ -89,9 +89,7 @@ class Runner(ABC):
         testcase: bool = False,
         copy: Optional[str] = None,
     ):
-        """
-        Create an Autosubmit experiment.
-        """
+        """Create an Autosubmit experiment."""
 
     @abstractmethod
     async def set_job_status(
@@ -107,8 +105,7 @@ class Runner(ABC):
         check_wrapper: bool = False,
         update_version: bool = False,
     ):
-        """
-        Set the status of a job for a given experiment.
+        """Set the status of a job for a given experiment.
 
         :param expid: The experiment ID.
         :param job_names_list: List of job names to update.
@@ -124,8 +121,7 @@ class Runner(ABC):
 
     @abstractmethod
     async def update_description(self, expid: str, description: str):
-        """
-        Update the description of an experiment.
+        """Update the description of an experiment.
 
         :param expid: The experiment ID.
         :param description: The new description for the experiment.

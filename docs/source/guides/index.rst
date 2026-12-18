@@ -1,9 +1,7 @@
-
 .. _guides:
 
-##############
 Guides
-##############
+======
 
 Here are some guides to help you understand and use Autosubmit API.
 
