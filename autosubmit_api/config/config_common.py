@@ -18,14 +18,12 @@
 # along with Autosubmit.  If not, see <http://www.gnu.org/licenses/>.
 
 import os
-import logging
 
 from bscearth.utils.config_parser import ConfigParserFactory, ConfigParser
 from autosubmit_api.config.basicConfig import APIBasicConfig
 from autosubmit_api.config.ymlConfigStrategy import ymlConfigStrategy
 from autosubmit_api.config.confConfigStrategy import confConfigStrategy
 
-logger = logging.getLogger('gunicorn.error')
 
 class AutosubmitConfigResolver(object):
     """
