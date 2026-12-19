@@ -8,11 +8,7 @@ from autosubmit_api.database.db_structure import get_structure
 from autosubmit_api.common.utils import Status
 from bscearth.utils.date import date2str
 from typing import Dict, List, Set
-# Builder Imports
-import logging
 
-
-logger = logging.getLogger('gunicorn.error')
 
 class JobListLoader(object):
   """ Class that manages loading the list of jobs from the pkl. Adds other resources. """
