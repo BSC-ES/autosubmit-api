@@ -55,7 +55,7 @@ test = [
     "mock",
 ]
 postgres = ["psycopg2"]
-mypy = ["mypy==2.4.1"]
+mypy = ["mypy==2.5.0"]
 docs = [
     "sphinx==8.*",
     "pydata-sphinx-theme==0.16.*",
