@@ -1,10 +1,12 @@
 import os
 from typing import Any
 from unittest.mock import patch
+from urllib.parse import parse_qs
 from uuid import uuid4
 
 import jwt
 import pytest
+import requests
 from fastapi import HTTPException
 from fastapi.security import HTTPAuthorizationCredentials
 
@@ -29,12 +31,11 @@ class TestCommonAuth:
 
     @pytest.mark.asyncio
     async def test_dependency(self, monkeypatch: pytest.MonkeyPatch):
-        """
-        Test different authorization levels.
+        """Test different authorization levels.
+
         Setting an AUTHORIZATION_LEVEL=ALL will protect all routes no matter it's protection level.
         If a route is set with level = NONE, will be always protected.
         """
-
         # Invalid credentials
         credentials = HTTPAuthorizationCredentials(
             scheme="Bearer", credentials="invalid_token"
@@ -148,17 +149,132 @@ class TestOIDC:
             response = oidc_token_exchange(code, redirect_uri)
 
             # Assert requests.post was called with the correct arguments
-            mock_post.call_args[1]["headers"] = expected_headers
+            assert mock_post.call_args.kwargs["headers"] == expected_headers
 
-            called_data = mock_post.call_args[1]["data"]
-            assert f"code={code}" in called_data
-            assert f"redirect_uri={redirect_uri}" in called_data
-            assert f"client_id={config.OIDC_CLIENT_ID}" in called_data
-            assert f"client_secret={config.OIDC_CLIENT_SECRET}" in called_data
-            assert "grant_type=authorization_code" in called_data
+            called_data = mock_post.call_args.kwargs["data"]
+            assert called_data == {
+                "client_id": config.OIDC_CLIENT_ID,
+                "client_secret": config.OIDC_CLIENT_SECRET,
+                "code": code,
+                "grant_type": "authorization_code",
+                "redirect_uri": redirect_uri,
+            }
 
             # Assert the response is as expected
             assert response == {"access_token": "test_token"}
+
+    def test_oidc_token_exchange_encodes_special_characters(self):
+        """Ensure form parameters with reserved characters cannot inject extra fields."""
+        code = "abc&grant_type=client_credentials"
+        redirect_uri = "https://example.com/callback?a=1&b=2"
+
+        with (
+            patch("autosubmit_api.auth.oidc.config") as mock_config,
+            patch("autosubmit_api.auth.oidc.requests.post") as mock_post,
+        ):
+            mock_config.OIDC_TOKEN_URL = "https://idp.example/token"
+            mock_config.OIDC_CLIENT_ID = "client_1"
+            mock_config.OIDC_CLIENT_SECRET = "s3cr3t&x=y+z"
+            mock_post.return_value.json.return_value = {"access_token": "test_token"}
+
+            oidc_token_exchange(code, redirect_uri)
+
+            called_data = mock_post.call_args.kwargs["data"]
+            prepared = requests.Request(
+                "POST", "https://idp.example/token", data=called_data
+            ).prepare()
+            parsed = parse_qs(prepared.body)
+
+            assert parsed == {
+                "client_id": ["client_1"],
+                "client_secret": ["s3cr3t&x=y+z"],
+                "code": [code],
+                "grant_type": ["authorization_code"],
+                "redirect_uri": [redirect_uri],
+            }
+
+    @pytest.mark.parametrize(
+        "side_effect, return_value",
+        [
+            pytest.param(ValueError("No JSON"), None, id="non_json"),
+            pytest.param(None, ["unexpected"], id="non_dict_list"),
+            pytest.param(None, None, id="null_json"),
+        ],
+    )
+    def test_oidc_token_exchange_invalid_response(
+        self, side_effect: Exception | None, return_value: Any
+    ):
+        """Return an empty dict when the token endpoint responds with invalid payloads."""
+        with patch("autosubmit_api.auth.oidc.requests.post") as mock_post:
+            if side_effect is not None:
+                mock_post.return_value.json.side_effect = side_effect
+            else:
+                mock_post.return_value.json.return_value = return_value
+
+            assert oidc_token_exchange("test_code") == {}
+
+    @pytest.mark.parametrize(
+        "id_token",
+        [
+            pytest.param(None, id="none_id_token"),
+            pytest.param("", id="empty_id_token"),
+            pytest.param("not-a-valid-jwt", id="malformed_id_token"),
+        ],
+    )
+    def test_oidc_resolve_username_missing_or_invalid_id_token(
+        self, id_token: str | None
+    ):
+        """Return None instead of raising when id_token is missing or malformed."""
+        with patch("autosubmit_api.auth.oidc.config") as mock_config:
+            mock_config.OIDC_USERNAME_SOURCE = "id_token"
+            mock_config.OIDC_USERNAME_CLAIM = "sub"
+
+            assert oidc_resolve_username(id_token, "test_access_token") is None
+
+    @pytest.mark.parametrize(
+        "access_token",
+        [
+            pytest.param(None, id="none_access_token"),
+            pytest.param("", id="empty_access_token"),
+        ],
+    )
+    def test_oidc_resolve_username_missing_access_token_skips_userinfo(
+        self, access_token: str | None
+    ):
+        """Return None without calling the userinfo endpoint when access_token is missing."""
+        with (
+            patch("autosubmit_api.auth.oidc.config") as mock_config,
+            patch("autosubmit_api.auth.oidc.requests.get") as mock_get,
+        ):
+            mock_config.OIDC_USERNAME_SOURCE = "userinfo"
+            mock_config.OIDC_USERNAME_CLAIM = "sub"
+
+            assert oidc_resolve_username("test_id_token", access_token) is None
+            mock_get.assert_not_called()
+
+    @pytest.mark.parametrize(
+        "side_effect, return_value",
+        [
+            pytest.param(ValueError("No JSON"), None, id="non_json"),
+            pytest.param(None, ["unexpected"], id="non_dict_list"),
+        ],
+    )
+    def test_oidc_resolve_username_invalid_userinfo_response(
+        self, side_effect: Exception | None, return_value: Any
+    ):
+        """Return None when the userinfo endpoint responds with invalid payloads."""
+        with (
+            patch("autosubmit_api.auth.oidc.config") as mock_config,
+            patch("autosubmit_api.auth.oidc.requests.get") as mock_get,
+        ):
+            mock_config.OIDC_USERNAME_SOURCE = "userinfo"
+            mock_config.OIDC_USERNAME_CLAIM = "sub"
+            if side_effect is not None:
+                mock_get.return_value.json.side_effect = side_effect
+            else:
+                mock_get.return_value.json.return_value = return_value
+
+            assert oidc_resolve_username("test_id_token", "test_token") is None
 
     @pytest.mark.parametrize(
         "id_token_content, oidc_username_claim, expected_username",
@@ -175,11 +291,7 @@ class TestOIDC:
         oidc_username_claim: str | None,
         expected_username: str | None,
     ):
-        """
-        Test where OIDC_USERNAME_SOURCE="id_token" and
-        parametrized OIDC_USERNAME_CLAIM
-        """
-
+        """Test OIDC_USERNAME_SOURCE="id_token" with parametrized OIDC_USERNAME_CLAIM."""
         id_token = jwt.encode(id_token_content, TEST_ID_TOKEN_SECRET, algorithm="HS256")
 
         with patch("autosubmit_api.auth.oidc.config") as mock_config:
@@ -205,11 +317,7 @@ class TestOIDC:
         oidc_username_claim: str | None,
         expected_username: str | None,
     ):
-        """
-        Test where OIDC_USERNAME_SOURCE="userinfo" and
-        parametrized OIDC_USERNAME_CLAIM
-        """
-
+        """Test OIDC_USERNAME_SOURCE="userinfo" with parametrized OIDC_USERNAME_CLAIM."""
         access_token = "test_token"
 
         with patch("autosubmit_api.auth.oidc.config") as mock_config:

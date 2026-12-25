@@ -15,6 +15,7 @@
 * Migrated `setup.py`, `pytest.ini`, `ruff.toml` and `.coveragerc` to `pyproject.toml` to allow Dependabot to discover outdated dependencies - Issue #350 by @ntorqulu
 * `/v3/login` answers 401 instead of 500 when the CAS ticket verification response is not valid XML - Issue #383 by @DavidAmsellem
 * `/v4/auth/cas/v2/login` returns 401 instead of 500 when the CAS server's ticket validation response is not a valid CAS document - Issue #383 by @DavidAmsellem
+* `/v4/auth/oidc/login` properly form-encodes token exchange parameters and returns 401 instead of 500 on provider errors, non-JSON responses, or missing/malformed tokens - By @estevecastells
 
 ### Maintenance
 

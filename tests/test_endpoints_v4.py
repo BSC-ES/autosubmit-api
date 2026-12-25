@@ -191,6 +191,69 @@ class TestOIDCLogin:
         assert resp_obj.get("user") is None
         assert resp_obj.get("token") is None
 
+    @pytest.mark.parametrize(
+        "username_source, token_response, token_json_error",
+        [
+            pytest.param(
+                "id_token",
+                {"error": "invalid_grant", "error_description": "Code expired"},
+                None,
+                id="id_token_oauth_error",
+            ),
+            pytest.param(
+                "userinfo",
+                {"error": "invalid_grant", "error_description": "Code expired"},
+                None,
+                id="userinfo_oauth_error",
+            ),
+            pytest.param(
+                "id_token",
+                {"id_token": "not-a-jwt", "access_token": "access"},
+                None,
+                id="malformed_id_token",
+            ),
+            pytest.param(
+                "id_token",
+                None,
+                ValueError("Not JSON"),
+                id="non_json_token_response",
+            ),
+        ],
+    )
+    def test_provider_error_responses_return_401(
+        self,
+        fixture_fastapi_client: TestClient,
+        monkeypatch: pytest.MonkeyPatch,
+        username_source: str,
+        token_response: dict | None,
+        token_json_error: Exception | None,
+    ):
+        """Return 401 instead of 500 when the OIDC provider returns errors or bad payloads."""
+        monkeypatch.setattr(config, "OIDC_USERNAME_SOURCE", username_source)
+        monkeypatch.setattr(config, "OIDC_TOKEN_URL", "https://idp.example/token")
+        monkeypatch.setattr(config, "OIDC_USERINFO_URL", "https://idp.example/userinfo")
+
+        with (
+            patch("autosubmit_api.auth.oidc.requests.post") as mock_post,
+            patch("autosubmit_api.auth.oidc.requests.get") as mock_get,
+        ):
+            if token_json_error is not None:
+                mock_post.return_value.json.side_effect = token_json_error
+            else:
+                mock_post.return_value.json.return_value = token_response
+
+            response = fixture_fastapi_client.get(
+                self.endpoint,
+                params={"code": "expired_code", "redirect_uri": "https://app.example/cb"},
+            )
+
+            assert response.status_code == HTTPStatus.UNAUTHORIZED
+            resp_obj = response.json()
+            assert resp_obj["authenticated"] is False
+            assert resp_obj["user"] is None
+            assert resp_obj["token"] is None
+            mock_get.assert_not_called()
+
 
 class TestGitHubOAuth2Login:
     endpoint = "/v4/auth/oauth2/github/login"
@@ -1506,7 +1569,7 @@ class TestUserPreferences:
     get_endpoint = "/v4/user-settings/preferred-username"
 
     def _create_jwt_token(self, user_id: str) -> str:
-        """Helper method to create a valid JWT token for testing"""
+        """Helper method to create a valid JWT token for testing."""
         payload = {
             "user_id": user_id,
             "sub": user_id,
@@ -1521,7 +1584,7 @@ class TestUserPreferences:
     def test_register_preferred_username_unauthorized(
         self, fixture_fastapi_client: TestClient
     ):
-        """Test that registering a username without authentication fails"""
+        """Test that registering a username without authentication fails."""
         response = fixture_fastapi_client.post(
             self.register_endpoint,
             json={"preferred_username": "test_user"},
@@ -1532,7 +1595,7 @@ class TestUserPreferences:
     def test_register_preferred_username_invalid_token(
         self, fixture_fastapi_client: TestClient
     ):
-        """Test that registering with an invalid token fails"""
+        """Test that registering with an invalid token fails."""
         response = fixture_fastapi_client.post(
             self.register_endpoint,
             json={"preferred_username": "test_user"},
@@ -1544,7 +1607,7 @@ class TestUserPreferences:
     def test_register_preferred_username_success(
         self, fixture_fastapi_client: TestClient
     ):
-        """Test successfully registering a preferred username"""
+        """Test successfully registering a preferred username."""
         user_id = str(uuid4())
         preferred_username = f"linux_user_{uuid4().hex[:8]}"
         jwt_token = self._create_jwt_token(user_id)
